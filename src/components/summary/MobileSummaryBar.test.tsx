@@ -36,7 +36,7 @@ const bar = (container: HTMLElement) => [...container.querySelectorAll('[aria-li
 const openDetails = async () => {
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: 'Details' }))
-  return { user, sheet: screen.getByRole('dialog', { name: 'Your estimate' }) }
+  return { user, sheet: screen.getByRole('dialog', { name: /^Tax estimate/ }) }
 }
 
 describe('MobileSummaryBar: the figure in view', () => {
@@ -82,12 +82,21 @@ describe('MobileSummaryBar: the details', () => {
     expect(screen.queryByText('Form 1700')).toBeNull()
   })
 
-  it('shows the receipt and the insights', async () => {
+  it('shows the receipt, and leaves the insights to the page', async () => {
     show(withWithheld(50_000))
     const { sheet } = await openDetails()
     expect(within(sheet).getByText('Form 1700')).toBeTruthy()
     expect(within(sheet).getByText('· Until Dec 31')).toBeTruthy()
-    expect(within(sheet).getByText('Your tax bracket')).toBeTruthy()
+    expect(within(sheet).queryByText('Your tax bracket')).toBeNull()
+  })
+
+  it('has one heading, which also names the sheet, with the form beside it', async () => {
+    show(withWithheld(50_000))
+    const { sheet } = await openDetails()
+    const headings = within(sheet).getAllByText(/^Tax estimate/)
+    expect(headings.map((h) => h.textContent)).toEqual(['Tax estimate · 2026'])
+    expect(screen.getByRole('dialog', { name: 'Tax estimate · 2026' })).toBe(sheet)
+    expect(within(sheet).getAllByText('Form 1700')).toHaveLength(1)
   })
 
   it('shows what is wrong with an entry', async () => {

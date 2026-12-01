@@ -16,6 +16,7 @@ import { ANNUAL_FIRST_YEAR, taxYearsFrom } from '@/lib/taxYears.ts'
 import { usesBusiness, usesEmployers } from '@/lib/taxpayer.ts'
 import { useCountUse } from '@/lib/useCountUse.ts'
 import { useYear } from '@/lib/useYear.ts'
+import { cn } from '@/lib/utils'
 import { YearProvider } from '@/lib/yearContext.tsx'
 import { newEmployer, withTaxpayer, withYear, yearEndScenario } from '@/lib/yearForm.ts'
 
@@ -133,12 +134,20 @@ function Inner() {
           ) : null}
         </div>
 
-        {/* Not sticky: this column can be taller than the screen. Narrower screens get the bar at the bottom. */}
+        {/* Not sticky: this column can be taller than the screen. */}
+        {/* Narrower screens show only the insights here, and have the receipt in the bottom bar's details. */}
         {/* Focusable from code only: it takes the focus when the screen widens while the bar's details are open. */}
-        <aside ref={sideColumn} tabIndex={-1} aria-label="Your estimate" className="hidden xl:block xl:self-start">
-          <ReceiptCard>
-            <SummaryBody outcome={outcome} assumption={ASSUMPTION} />
-          </ReceiptCard>
+        <aside
+          ref={sideColumn}
+          tabIndex={-1}
+          aria-label="Your estimate"
+          className={cn('xl:block xl:self-start', !outcome.ok && 'hidden')}
+        >
+          <div className="hidden xl:block">
+            <ReceiptCard>
+              <SummaryBody outcome={outcome} assumption={ASSUMPTION} />
+            </ReceiptCard>
+          </div>
           <AnnualInsights outcome={outcome} />
         </aside>
       </div>

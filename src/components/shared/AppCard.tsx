@@ -30,15 +30,22 @@ export function SoftCard({ accent, className, ...props }: CardProps & { accent?:
  * The payslip: accent bar on top and a scalloped bottom edge (drawn in index.css as `.receipt`). It is navy in both
  * themes, so that the result stands out.
  */
-export function ReceiptCard({ className, children, ...props }: ComponentProps<'div'>) {
+export function ReceiptCard({
+  className,
+  children,
+  topBar = true,
+  ...props
+}: ComponentProps<'div'> & { topBar?: boolean }) {
   return (
     // The colours sit on a wrapper because `dark:` styles reach only what is inside it.
     <div className={RESULT_NAVY}>
       <div className={cn('receipt relative rounded-t-2xl p-5 pb-6 text-sm text-card-foreground', className)} {...props}>
         {/* The bar is clipped by its own rounded-top box, since the whole card cannot clip: the scallops hang outside it. */}
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-4 overflow-hidden rounded-t-2xl">
-          <span className="block h-1 bg-gradient-to-r from-brand-coral via-brand-blush to-brand-teal-bright" />
-        </span>
+        {topBar ? (
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-4 overflow-hidden rounded-t-2xl">
+            <span className="block h-1 bg-gradient-to-r from-brand-coral via-brand-blush to-brand-teal-bright" />
+          </span>
+        ) : null}
         {children}
       </div>
     </div>

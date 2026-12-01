@@ -3,8 +3,9 @@ import { ReceiptRule } from '@/components/shared/AppCard.tsx'
 import EmptyState from '@/components/shared/EmptyState.tsx'
 import PesoAmount from '@/components/shared/PesoAmount.tsx'
 import ProblemAlert from '@/components/shared/ProblemAlert.tsx'
+import FormBadge from '@/components/summary/FormBadge.tsx'
 import Receipt from '@/components/summary/Receipt.tsx'
-import { Badge } from '@/components/ui/badge'
+import { SUMMARY_TITLE, summaryTitle } from '@/components/summary/summaryHeading.ts'
 import type { AnnualOutcome } from '@/lib/computeScenario.ts'
 import { headlineFor, type Headline } from '@/lib/headline.ts'
 
@@ -46,15 +47,15 @@ function Answer({ outcome, assumption }: Props) {
 }
 
 /** The estimate as the inside of a payslip: the title, the big figure and receipt, or why there is no figure yet. */
-export default function SummaryBody({ outcome, assumption }: Props) {
+export default function SummaryBody({ outcome, assumption, heading = true }: Props & { heading?: boolean }) {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          Tax estimate{outcome.ok ? ` · ${outcome.result.year}` : ''}
-        </p>
-        {outcome.ok ? <Badge variant="secondary">Form {outcome.result.form}</Badge> : null}
-      </div>
+      {heading ? (
+        <div className="flex items-center justify-between gap-3">
+          <p className={SUMMARY_TITLE}>{summaryTitle(outcome)}</p>
+          <FormBadge outcome={outcome} />
+        </div>
+      ) : null}
 
       {/* Stays on the page as its contents change, so a new or changed figure is announced, with its label. */}
       <div className="space-y-1" aria-live="polite" aria-atomic="true">
