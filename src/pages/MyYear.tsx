@@ -140,7 +140,7 @@ function Inner() {
         <aside
           ref={sideColumn}
           tabIndex={-1}
-          aria-label="Your estimate"
+          aria-label="Estimate summary"
           className={cn('xl:block xl:self-start', !outcome.ok && 'hidden')}
         >
           <div className="hidden xl:block">

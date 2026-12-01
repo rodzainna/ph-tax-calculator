@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { OnNavyContext } from '@/components/shared/onNavyContext.ts'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
@@ -46,7 +47,7 @@ export function ReceiptCard({
             <span className="block h-1 bg-gradient-to-r from-brand-coral via-brand-blush to-brand-teal-bright" />
           </span>
         ) : null}
-        {children}
+        <OnNavyContext value>{children}</OnNavyContext>
       </div>
     </div>
   )

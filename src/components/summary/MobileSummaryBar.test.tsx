@@ -105,7 +105,7 @@ describe('MobileSummaryBar: the details', () => {
     expect(within(sheet).getByRole('alert').textContent).toBe('Something is off')
   })
 
-  it('focuses the sheet itself, so no tip opens over the figure', async () => {
+  it('focuses the sheet itself, so nothing starts out highlighted', async () => {
     show(withWithheld(50_000))
     const { sheet } = await openDetails()
     expect(document.activeElement).toBe(sheet)

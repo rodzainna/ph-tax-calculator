@@ -95,7 +95,7 @@ describe('MyYear: the estimate', () => {
 
   it('leaves no empty column on narrow screens before there is an estimate', () => {
     show()
-    expect(screen.getByRole('complementary', { name: 'Your estimate' }).classList.contains('hidden')).toBe(true)
+    expect(screen.getByRole('complementary', { name: 'Estimate summary' }).classList.contains('hidden')).toBe(true)
   })
 
   // A month's contributions on 50,000 are 1,750 SSS, 1,250 PhilHealth and 200 Pag-IBIG: 38,400 a year.
@@ -120,7 +120,7 @@ describe('MyYear: the estimate', () => {
     const screenWidth = fakeScreen()
     show()
     const user = userEvent.setup()
-    const sideColumn = screen.getByRole('complementary', { name: 'Your estimate' })
+    const sideColumn = screen.getByRole('complementary', { name: 'Estimate summary' })
     await user.type(screen.getByRole('textbox', { name: 'Basic salary' }), '50000')
     await user.click(screen.getByRole('button', { name: 'Details' }))
     screenWidth.resize(true)
