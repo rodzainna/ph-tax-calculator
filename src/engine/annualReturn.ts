@@ -23,7 +23,7 @@ export interface AnnualReturnInput {
   year: number
   /** Employers' figures (BIR Form 2316 per employer). Leave empty if there is no compensation. */
   employers?: EmployerCompensation[]
-  /** Business or professional income under the 8% option. Leave out if there is none. */
+  /** Business or professional income, for the 8% option or the graduated rates. Leave out if there is none. */
   business?: BusinessIncome
 }
 
