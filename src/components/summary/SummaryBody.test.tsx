@@ -74,6 +74,11 @@ describe('SummaryBody: with an estimate', () => {
   it.each([
     ['pay only', () => annualResults.employee(), 'Form 1700'],
     ['business only', () => annualResults.graduated({ grossReceipts: 600_000 }), 'Form 1701A'],
+    [
+      'business only, itemized',
+      () => annualResults.graduated({ grossReceipts: 600_000, deduction: 'itemized' }),
+      'Form 1701',
+    ],
     ['both', () => annualResults.graduated({ grossReceipts: 600_000 }, [salaryJob]), 'Form 1701'],
   ])('shows the form for %s', (_name, result, form) => {
     show(success(result()))

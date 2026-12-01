@@ -29,12 +29,12 @@ export interface AnnualReturnInput {
 
 export interface AnnualReturnResult {
   year: number
-  /** Which return this resembles: 1700 (compensation only), 1701A (business only) or 1701 (both). */
+  /** Which return this resembles. */
   form: '1700' | '1701A' | '1701'
   compensation: CompensationTaxResult | null
   /** Business income under the 8% option. Null if none, or if the graduated rates are used. */
   business: (EightPercentResult & { quarterlyTaxPaid: number; creditableWithholding: number }) | null
-  /** Business income under the graduated rates (40% optional standard deduction). Null otherwise. */
+  /** Business income under the graduated rates, with the 40% standard deduction or itemized expenses. Null otherwise. */
   graduatedBusiness: (GraduatedBusinessResult & { quarterlyTaxPaid: number; creditableWithholding: number }) | null
   /** Graduated rates only: taxable pay + net business income, the amount the table is applied to. */
   combinedTaxableIncome: number | null
@@ -56,10 +56,13 @@ function nonNegative(name: string, value: number): number {
   return value
 }
 
-/** 1700 is for pay only, 1701A for business only, and 1701 for both. */
-function formFor(hasCompensation: boolean, hasBusiness: boolean): AnnualReturnResult['form'] {
+/**
+ * 1700 is for pay only. 1701A is for business income only, with the 8% option or the 40% standard deduction. Business
+ * income takes 1701 instead when there is also pay, or when its expenses are itemized.
+ */
+function formFor(hasCompensation: boolean, hasBusiness: boolean, itemized = false): AnnualReturnResult['form'] {
   if (!hasBusiness) return '1700'
-  return hasCompensation ? '1701' : '1701A'
+  return hasCompensation || itemized ? '1701' : '1701A'
 }
 
 /** Annual tax with the 8% option. Anyone who also earns pay gets no P250,000 reduction. */
@@ -159,7 +162,7 @@ export function annualReturnWithGraduated(input: AnnualReturnInput): AnnualRetur
 
   return {
     year: input.year,
-    form: formFor(hasCompensation, graduatedBusiness !== null),
+    form: formFor(hasCompensation, graduatedBusiness !== null, graduatedBusiness?.deductionKind === 'itemized'),
     compensation,
     business: null,
     graduatedBusiness,
