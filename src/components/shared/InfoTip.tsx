@@ -1,5 +1,6 @@
 import { Info } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useContext, useRef, useState, type ReactNode } from 'react'
+import { OnNavyContext } from '@/components/shared/onNavyContext.ts'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +17,7 @@ interface Props {
 /** The ⓘ button with a tip: hover and focus open it, and so does a tap, which a plain tooltip ignores on a phone. */
 export default function InfoTip({ children, about, className, contentClassName }: Props) {
   const [open, setOpen] = useState(false)
+  const onNavy = useContext(OnNavyContext)
   const openAtPointerDown = useRef<boolean | null>(null)
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
@@ -43,7 +45,10 @@ export default function InfoTip({ children, about, className, contentClassName }
           <Info className="size-3.5" />
         </button>
       </TooltipTrigger>
-      <TooltipContent className={cn('max-w-56', contentClassName)}>{children}</TooltipContent>
+      {/* On the navy payslip a navy tip would not show, so it takes the dark theme's light colours. */}
+      <TooltipContent className={cn('max-w-56', onNavy && 'dark shadow-lg', contentClassName)}>
+        {children}
+      </TooltipContent>
     </Tooltip>
   )
 }

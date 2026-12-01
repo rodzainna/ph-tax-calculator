@@ -85,6 +85,19 @@ describe('MyYear: the estimate', () => {
     expect(side().getByText('Your tax bracket')).toBeTruthy()
   })
 
+  it('hides only the receipt on narrow screens, so the insights stay on the page there', async () => {
+    const { container } = show()
+    await userEvent.setup().type(screen.getByRole('textbox', { name: 'Basic salary' }), '50000')
+    const hiddenOnNarrow = (element: Element) => element.closest('.hidden') !== null
+    expect(hiddenOnNarrow(container.querySelector('.receipt')!)).toBe(true)
+    expect(hiddenOnNarrow(screen.getByText('Your tax bracket'))).toBe(false)
+  })
+
+  it('leaves no empty column on narrow screens before there is an estimate', () => {
+    show()
+    expect(screen.getByRole('complementary', { name: 'Estimate summary' }).classList.contains('hidden')).toBe(true)
+  })
+
   // A month's contributions on 50,000 are 1,750 SSS, 1,250 PhilHealth and 200 Pag-IBIG: 38,400 a year.
   // 600,000 - 38,400 = 561,600 taxable, and the tax is 22,500 + 20% of 161,600 = 54,820.
   it('keeps the same figure in the bar for narrow screens', async () => {
@@ -107,7 +120,7 @@ describe('MyYear: the estimate', () => {
     const screenWidth = fakeScreen()
     show()
     const user = userEvent.setup()
-    const sideColumn = screen.getByRole('complementary', { name: 'Your estimate' })
+    const sideColumn = screen.getByRole('complementary', { name: 'Estimate summary' })
     await user.type(screen.getByRole('textbox', { name: 'Basic salary' }), '50000')
     await user.click(screen.getByRole('button', { name: 'Details' }))
     screenWidth.resize(true)

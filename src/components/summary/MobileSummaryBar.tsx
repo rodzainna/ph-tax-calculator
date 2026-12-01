@@ -1,11 +1,12 @@
-import { ChevronUp } from 'lucide-react'
+import { ChevronUp, X } from 'lucide-react'
 import { useEffect, useState, type RefObject } from 'react'
-import AnnualInsights from '@/components/insights/AnnualInsights.tsx'
 import PesoAmount from '@/components/shared/PesoAmount.tsx'
-import { RESULT_NAVY } from '@/components/shared/AppCard.tsx'
+import { ReceiptCard, RESULT_NAVY } from '@/components/shared/AppCard.tsx'
+import FormBadge from '@/components/summary/FormBadge.tsx'
 import SummaryBody from '@/components/summary/SummaryBody.tsx'
+import { SUMMARY_TITLE, summaryTitle } from '@/components/summary/summaryHeading.ts'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import type { AnnualOutcome } from '@/lib/computeScenario.ts'
 import { headlineFor, type Headline } from '@/lib/headline.ts'
 import { cn } from '@/lib/utils'
@@ -29,7 +30,7 @@ function barLabel(outcome: AnnualOutcome, headline: Headline | null): string {
   return !outcome.ok && !outcome.empty ? 'Check your entries' : 'Estimate'
 }
 
-/** Opening the sheet focuses the sheet itself. Its first control is an ⓘ, whose tip would open over the figure. */
+/** Opening the sheet focuses the sheet itself, not a control inside it, so nothing starts out highlighted. */
 function focusSheet(event: Event) {
   event.preventDefault()
   ;(event.currentTarget as HTMLElement).focus()
@@ -89,17 +90,31 @@ export default function MobileSummaryBar({ outcome, assumption, sideColumn }: Pr
         </div>
         <SheetContent
           side="bottom"
-          className="max-h-[85dvh] gap-0"
+          showCloseButton={false}
+          className="max-h-[85dvh] gap-0 overflow-hidden rounded-t-2xl bg-background data-[side=bottom]:border-t-0"
           onOpenAutoFocus={focusSheet}
           onCloseAutoFocus={returnFocus}
         >
-          <SheetHeader>
-            <SheetTitle>Your estimate</SheetTitle>
-          </SheetHeader>
-          {/* Only this part scrolls, so the title and the close button stay in view. */}
-          <div className="min-h-0 space-y-4 overflow-y-auto px-4 pb-6">
-            <SummaryBody outcome={outcome} assumption={assumption} />
-            <AnnualInsights outcome={outcome} />
+          {/* The top of the payslip stays put, so the title and the close button stay in view. */}
+          <div className={cn(RESULT_NAVY, 'bg-card text-card-foreground')}>
+            <div aria-hidden className="h-1 bg-gradient-to-r from-brand-coral via-brand-blush to-brand-teal-bright" />
+            <div className="flex items-center gap-3 py-3 pr-3 pl-5">
+              <div className="flex flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <SheetTitle className={cn(SUMMARY_TITLE, 'font-sans')}>{summaryTitle(outcome)}</SheetTitle>
+                <FormBadge outcome={outcome} />
+              </div>
+              <SheetClose asChild>
+                <Button variant="ghost" size="icon-sm">
+                  <X className="icon-on-dark" />
+                  <span className="sr-only">Close</span>
+                </Button>
+              </SheetClose>
+            </div>
+          </div>
+          <div className="min-h-0 overflow-y-auto">
+            <ReceiptCard topBar={false} className="rounded-t-none pt-1">
+              <SummaryBody outcome={outcome} assumption={assumption} heading={false} />
+            </ReceiptCard>
           </div>
         </SheetContent>
       </Sheet>
