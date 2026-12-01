@@ -1,5 +1,5 @@
 import { ChevronUp, X } from 'lucide-react'
-import { useEffect, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import PesoAmount from '@/components/shared/PesoAmount.tsx'
 import { ReceiptCard, RESULT_NAVY } from '@/components/shared/AppCard.tsx'
 import FormBadge from '@/components/summary/FormBadge.tsx'
@@ -30,12 +30,6 @@ function barLabel(outcome: AnnualOutcome, headline: Headline | null): string {
   return !outcome.ok && !outcome.empty ? 'Check your entries' : 'Estimate'
 }
 
-/** Opening the sheet focuses the sheet itself, not a control inside it, so nothing starts out highlighted. */
-function focusSheet(event: Event) {
-  event.preventDefault()
-  ;(event.currentTarget as HTMLElement).focus()
-}
-
 /**
  * On narrow screens the estimate stays at the bottom of the screen, with the full working behind "Details".
  * index.css looks for `data-summary-bar`, to keep a focused field and the end of the page clear of it.
@@ -43,6 +37,7 @@ function focusSheet(event: Event) {
 export default function MobileSummaryBar({ outcome, assumption, sideColumn }: Props) {
   const headline = outcome.ok ? headlineFor(outcome.result) : null
   const [open, setOpen] = useState(false)
+  const scroller = useRef<HTMLDivElement>(null)
 
   // The sheet is drawn outside the bar, so hiding the bar on a wider screen leaves it open: it is closed here.
   useEffect(() => {
@@ -54,6 +49,15 @@ export default function MobileSummaryBar({ outcome, assumption, sideColumn }: Pr
     shown.addEventListener('change', closeOnceShown)
     return () => shown.removeEventListener('change', closeOnceShown)
   }, [open])
+
+  /**
+   * Opening the sheet focuses the part that scrolls, so the arrow keys move it at once. It is not a control, so nothing
+   * starts out highlighted.
+   */
+  const focusScroller = (event: Event) => {
+    event.preventDefault()
+    scroller.current?.focus({ preventScroll: true })
+  }
 
   /** Closing returns the focus to Details, except once that is hidden: then the side column takes it. */
   const returnFocus = (event: Event) => {
@@ -92,7 +96,7 @@ export default function MobileSummaryBar({ outcome, assumption, sideColumn }: Pr
           side="bottom"
           showCloseButton={false}
           className="max-h-[85dvh] gap-0 overflow-hidden rounded-t-2xl bg-background data-[side=bottom]:border-t-0"
-          onOpenAutoFocus={focusSheet}
+          onOpenAutoFocus={focusScroller}
           onCloseAutoFocus={returnFocus}
         >
           {/* The top of the payslip stays put, so the title and the close button stay in view. */}
@@ -104,14 +108,15 @@ export default function MobileSummaryBar({ outcome, assumption, sideColumn }: Pr
                 <FormBadge outcome={outcome} />
               </div>
               <SheetClose asChild>
-                <Button variant="ghost" size="icon-sm">
+                {/* It looks 28px, and an invisible area around it makes the 44px a finger needs. */}
+                <Button variant="ghost" size="icon-sm" className="relative after:absolute after:-inset-2">
                   <X className="icon-on-dark" />
                   <span className="sr-only">Close</span>
                 </Button>
               </SheetClose>
             </div>
           </div>
-          <div className="min-h-0 overflow-y-auto">
+          <div ref={scroller} tabIndex={-1} className="min-h-0 overflow-y-auto outline-none">
             <ReceiptCard topBar={false} className="rounded-t-none pt-1">
               <SummaryBody outcome={outcome} assumption={assumption} heading={false} />
             </ReceiptCard>
