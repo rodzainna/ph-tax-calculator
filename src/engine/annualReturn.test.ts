@@ -86,6 +86,44 @@ describe('single-source returns', () => {
   })
 })
 
+describe('which form the return is', () => {
+  const salary = employer({ regularPay: 400_000 })
+
+  it('is 1701 for business only with itemized expenses', () => {
+    const r = annualReturnWithGraduated({
+      year: 2026,
+      business: { grossReceipts: 1_000_000, deduction: 'itemized', itemizedExpenses: 200_000 },
+    })
+    expect(r.form).toBe('1701')
+  })
+
+  it('is 1701 once itemizing is picked, before any expense is entered', () => {
+    const r = annualReturnWithGraduated({ year: 2026, business: { grossReceipts: 1_000_000, deduction: 'itemized' } })
+    expect(r.form).toBe('1701')
+  })
+
+  it('is 1701 for pay and business with itemized expenses', () => {
+    const r = annualReturnWithGraduated({
+      year: 2026,
+      employers: [salary],
+      business: { grossReceipts: 1_000_000, deduction: 'itemized', itemizedExpenses: 200_000 },
+    })
+    expect(r.form).toBe('1701')
+  })
+
+  it('is 1701A under the 8% option, whatever deduction was picked for the graduated rates', () => {
+    const r = annualReturnWithEightPercent({
+      year: 2026,
+      business: { grossReceipts: 1_000_000, deduction: 'itemized' },
+    })
+    expect(r.form).toBe('1701A')
+  })
+
+  it('is 1700 for pay only with the graduated rates', () => {
+    expect(annualReturnWithGraduated({ year: 2026, employers: [salary] }).form).toBe('1700')
+  })
+})
+
 describe('validation', () => {
   it('needs some income', () => {
     expect(() => annualReturnWithEightPercent({ year: 2024 })).toThrow(RangeError)
