@@ -1,8 +1,10 @@
 version: 2
 
 updates:
-  # Minor and patch updates arrive as one pull request a week; each major update gets its own.
-  # TypeScript gets its own too: its minor versions can add type errors.
+  # Minor and patch updates arrive as one pull request a week. Each major update gets its own,
+  # except for packages that must move together, which share one. TypeScript always gets its own:
+  # its minor versions can add type errors. Dependabot counts 0.x bumps (0.7 -> 0.8) as minor,
+  # so those land in the weekly group.
   # A new version waits a week before it is offered. Security updates do not wait.
   - package-ecosystem: npm
     directory: /
@@ -12,10 +14,26 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+        update-types: [major]
+      vite:
+        patterns: [vite, '@vitejs/*']
+        update-types: [major]
+      tailwind:
+        patterns: [tailwindcss, '@tailwindcss/*']
+        update-types: [major]
+      commitlint:
+        patterns: ['@commitlint/*']
+        update-types: [major]
       dependencies:
         patterns: ['*']
         exclude-patterns: [typescript]
         update-types: [minor, patch]
+    ignore:
+      # The site runs on Node 26 (.nvmrc, engines, CI), so its types must not run ahead of it.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: chore
       include: scope
