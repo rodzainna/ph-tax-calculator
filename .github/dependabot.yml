@@ -2,6 +2,7 @@ version: 2
 
 updates:
   # Minor and patch updates arrive as one pull request a week; each major update gets its own.
+  # TypeScript gets its own too: its minor versions can add type errors.
   # A new version waits a week before it is offered. Security updates do not wait.
   - package-ecosystem: npm
     directory: /
@@ -13,12 +14,13 @@ updates:
     groups:
       dependencies:
         patterns: ['*']
+        exclude-patterns: [typescript]
         update-types: [minor, patch]
     commit-message:
       prefix: chore
       include: scope
 
-  # The workflow pins actions to commit SHAs, so this is what keeps them current.
+  # The workflow pins actions to commit SHAs, so this is what keeps them current. Majors get their own pull request.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -29,5 +31,6 @@ updates:
     groups:
       actions:
         patterns: ['*']
+        update-types: [minor, patch]
     commit-message:
       prefix: ci
