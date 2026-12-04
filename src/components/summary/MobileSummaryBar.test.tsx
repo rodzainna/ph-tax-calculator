@@ -105,10 +105,13 @@ describe('MobileSummaryBar: the details', () => {
     expect(within(sheet).getByRole('alert').textContent).toBe('Something is off')
   })
 
-  it('focuses the sheet itself, so nothing starts out highlighted', async () => {
+  it('focuses the part that scrolls, so the arrow keys work at once and no control starts out highlighted', async () => {
     show(withWithheld(50_000))
     const { sheet } = await openDetails()
-    expect(document.activeElement).toBe(sheet)
+    const focused = document.activeElement as HTMLElement
+    expect(sheet.contains(focused) && focused !== sheet).toBe(true)
+    expect(focused.classList.contains('overflow-y-auto')).toBe(true)
+    expect(within(focused).getByText('· Until Dec 31')).toBeTruthy()
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
 

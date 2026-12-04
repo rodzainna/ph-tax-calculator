@@ -29,7 +29,16 @@ export default function InfoTip({ children, about, className, contentClassName }
           onPointerDown={() => {
             openAtPointerDown.current = open
           }}
-          onPointerLeave={() => {
+          // The state is forgotten when a press is given up. A finger also "leaves" as it lifts, before the click, with
+          // nothing held down any more, so only a leave with the press still held counts.
+          onPointerLeave={(e) => {
+            if (e.buttons) openAtPointerDown.current = null
+          }}
+          onPointerCancel={() => {
+            openAtPointerDown.current = null
+          }}
+          // A key press starts afresh: its click goes by what is open now.
+          onKeyDown={() => {
             openAtPointerDown.current = null
           }}
           onBlur={() => {
