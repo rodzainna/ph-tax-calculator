@@ -5,6 +5,8 @@ updates:
   # except for packages that must move together, which share one. TypeScript always gets its own:
   # its minor versions can add type errors. Dependabot counts 0.x bumps (0.7 -> 0.8) as minor,
   # so those land in the weekly group.
+  # A minor or patch update skips the major-only groups below and joins the weekly group, since
+  # each update goes to the first group that accepts it.
   # A new version waits a week before it is offered. Security updates do not wait.
   - package-ecosystem: npm
     directory: /
@@ -14,12 +16,24 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # React with its types, and the packages that list React as a peer.
       react:
-        patterns: [react, react-dom, '@types/react', '@types/react-dom']
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+          - react-router
+          - '@testing-library/react'
+          - lucide-react
+          - radix-ui
         update-types: [major]
+      # Vitest is built on Vite, so a Vite major usually needs a Vitest major too.
       vite:
-        patterns: [vite, '@vitejs/*']
+        patterns: [vite, '@vitejs/*', vitest, '@vitest/*']
         update-types: [major]
+      # @tailwindcss/vite often adds support for a new Vite major in a minor release. That
+      # minor comes in the weekly group, so a Vite major may pass only after it merges.
       tailwind:
         patterns: [tailwindcss, '@tailwindcss/*']
         update-types: [major]
@@ -32,6 +46,8 @@ updates:
         update-types: [minor, patch]
     ignore:
       # The site runs on Node 26 (.nvmrc, engines, CI), so its types must not run ahead of it.
+      # This also blocks the matching major: remove it while moving .nvmrc to a new Node
+      # major, so Dependabot offers the @types/node to match, then add it back.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
     commit-message:
