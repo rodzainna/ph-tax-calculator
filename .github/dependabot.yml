@@ -16,7 +16,7 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      # React with its types, and the packages that list React as a peer.
+      # React with its types, and the packages that must move with it.
       react:
         patterns:
           - react
@@ -25,6 +25,8 @@ updates:
           - '@types/react-dom'
           - react-router
           - '@testing-library/react'
+          - '@testing-library/dom'
+          - '@testing-library/user-event'
           - lucide-react
           - radix-ui
         update-types: [major]
@@ -48,6 +50,8 @@ updates:
       # The site runs on Node 26 (.nvmrc, engines, CI), so its types must not run ahead of it.
       # This also blocks the matching major: remove it while moving .nvmrc to a new Node
       # major, so Dependabot offers the @types/node to match, then add it back.
+      # Ignore rules also apply to security updates, so this skips a security fix that ships
+      # only in a new major. The package holds types only, so that risk is accepted.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
     commit-message:
