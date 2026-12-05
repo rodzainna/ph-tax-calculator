@@ -1,9 +1,9 @@
 version: 2
 
 updates:
-  # Minor and patch updates arrive as one pull request a week; each major update gets its own.
-  # TypeScript gets its own too: its minor versions can add type errors.
-  # A new version waits a week before it is offered. Security updates do not wait.
+  # Minor and patch updates come in one weekly pull request. Majors get their own, shared by
+  # packages that must move together. TypeScript is always separate: its minors can break types.
+  # A new version waits a week. Security updates do not.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -12,10 +12,44 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # React with its types, and the packages that must move with it.
+      react:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+          - react-router
+          - '@testing-library/react'
+          - '@testing-library/dom'
+          - '@testing-library/user-event'
+          - lucide-react
+          - radix-ui
+        update-types: [major]
+      # Vitest is built on Vite, so a Vite major usually needs a Vitest major too.
+      vite:
+        patterns: [vite, '@vitejs/*', vitest, '@vitest/*']
+        update-types: [major]
+      # @tailwindcss/vite often adds support for a new Vite major in a minor release. That
+      # minor comes in the weekly group, so a Vite major may pass only after it merges.
+      tailwind:
+        patterns: [tailwindcss, '@tailwindcss/*']
+        update-types: [major]
+      commitlint:
+        patterns: ['@commitlint/*']
+        update-types: [major]
       dependencies:
         patterns: ['*']
         exclude-patterns: [typescript]
         update-types: [minor, patch]
+    ignore:
+      # The site runs on Node 26 (.nvmrc, engines, CI), so its types must not run ahead of it.
+      # This also blocks the matching major: remove it while moving .nvmrc to a new Node
+      # major, so Dependabot offers the @types/node to match, then add it back.
+      # Ignore rules also apply to security updates, so this skips a security fix that ships
+      # only in a new major. The package holds types only, so that risk is accepted.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: chore
       include: scope
