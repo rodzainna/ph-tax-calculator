@@ -1,13 +1,9 @@
 version: 2
 
 updates:
-  # Minor and patch updates arrive as one pull request a week. Each major update gets its own,
-  # except for packages that must move together, which share one. TypeScript always gets its own:
-  # its minor versions can add type errors. Dependabot counts 0.x bumps (0.7 -> 0.8) as minor,
-  # so those land in the weekly group.
-  # A minor or patch update skips the major-only groups below and joins the weekly group, since
-  # each update goes to the first group that accepts it.
-  # A new version waits a week before it is offered. Security updates do not wait.
+  # Minor and patch updates come in one weekly pull request. Majors get their own, shared by
+  # packages that must move together. TypeScript is always separate: its minors can break types.
+  # A new version waits a week. Security updates do not.
   - package-ecosystem: npm
     directory: /
     schedule:
