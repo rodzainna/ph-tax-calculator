@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { stubRadixDomApis } from '@/test/radixStubs.ts'
+import { MonthlyFormProvider } from '@/lib/monthlyFormContext.tsx'
 import Monthly from './Monthly.tsx'
 
 let restoreDom: () => void
@@ -20,9 +21,11 @@ afterEach(() => {
 const show = () =>
   render(
     <MemoryRouter>
-      <TooltipProvider>
-        <Monthly />
-      </TooltipProvider>
+      <MonthlyFormProvider>
+        <TooltipProvider>
+          <Monthly />
+        </TooltipProvider>
+      </MonthlyFormProvider>
     </MemoryRouter>,
   )
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import EmployeeFields from '@/components/monthly/EmployeeFields.tsx'
 import PayCard from '@/components/monthly/PayCard.tsx'
 import PayslipCard from '@/components/monthly/PayslipCard.tsx'
@@ -9,17 +9,18 @@ import { DAY_COUNT_OPTIONS } from '@/components/shared/dayCountOptions.ts'
 import SelectField from '@/components/shared/SelectField.tsx'
 import TaxpayerFields from '@/components/shared/TaxpayerFields.tsx'
 import { CONTRIBUTIONS_FIRST_YEAR } from '@/engine/rules/contributions.ts'
-import { initialMonthlyForm, monthlyOutcome, type MonthlyForm } from '@/lib/monthlyOutcome.ts'
+import { monthlyOutcome, type MonthlyForm } from '@/lib/monthlyOutcome.ts'
 import { isSelfEmployed } from '@/lib/taxpayer.ts'
 import { useCountUse } from '@/lib/useCountUse.ts'
-import { capTaxYear, taxYearsFrom } from '@/lib/taxYears.ts'
+import { useMonthlyForm } from '@/lib/useMonthlyForm.ts'
+import { taxYearsFrom } from '@/lib/taxYears.ts'
 
 const YEARS = taxYearsFrom(CONTRIBUTIONS_FIRST_YEAR)
 /** Skip on touch screens, where it would pop up the keyboard and cover the page. */
 const AUTOFOCUS = typeof window !== 'undefined' && !window.matchMedia?.('(pointer: coarse)')?.matches
 
 export default function Monthly() {
-  const [form, setForm] = useState(() => initialMonthlyForm(capTaxYear(new Date().getFullYear())))
+  const { form, setForm } = useMonthlyForm()
 
   const change = (patch: Partial<MonthlyForm>) =>
     setForm((current) => {

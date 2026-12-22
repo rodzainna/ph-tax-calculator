@@ -17,7 +17,6 @@ import { usesBusiness, usesEmployers } from '@/lib/taxpayer.ts'
 import { useCountUse } from '@/lib/useCountUse.ts'
 import { useYear } from '@/lib/useYear.ts'
 import { cn } from '@/lib/utils'
-import { YearProvider } from '@/lib/yearContext.tsx'
 import { newEmployer, withTaxpayer, withYear, yearEndScenario } from '@/lib/yearForm.ts'
 
 const YEARS = taxYearsFrom(ANNUAL_FIRST_YEAR)
@@ -32,7 +31,7 @@ const CARD_AND_SUMMARY = 'grid gap-3 md:grid-cols-[minmax(0,1fr)_280px]'
 const DIVIDER = 'my-7 h-px border-0 bg-gradient-to-r from-transparent via-foreground/15 to-transparent'
 
 /** Each employer and the business with a summary beside it, then the year's estimate and insights. */
-function Inner() {
+export default function MyYear() {
   const { form, update, takeId } = useYear()
   const outcome = useMemo(() => computeScenario(form, yearEndScenario(form.year)), [form])
   useCountUse('annual_estimate', outcome.ok)
@@ -151,13 +150,5 @@ function Inner() {
       </div>
       <MobileSummaryBar outcome={outcome} assumption={ASSUMPTION} sideColumn={sideColumn} />
     </div>
-  )
-}
-
-export default function MyYear() {
-  return (
-    <YearProvider>
-      <Inner />
-    </YearProvider>
   )
 }
