@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { formatPeso } from '@/lib/peso.ts'
@@ -37,7 +36,7 @@ describe('BalanceRow', () => {
       },
     )
     show(12_345.67)
-    await userEvent.setup().click(screen.getByRole('button', { name: 'More about what is left to pay' }))
+    fireEvent.click(screen.getByRole('button', { name: 'More about what is left to pay' }))
     expect((await screen.findAllByText(/your employer has yet to withhold/))[0]).toBeTruthy()
   })
 
