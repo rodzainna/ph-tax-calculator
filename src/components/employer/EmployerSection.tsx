@@ -15,10 +15,8 @@ import { fieldSetter } from '@/lib/fieldSetter.ts'
 
 interface Props {
   employer: EmployerState
-  /** The tax year. A blank start date means January 1 of it. */
+  /** The tax year. A blank start date means January 1 of it, and a blank end date December 31. */
   year: number
-  /** The date the figures are counted to. The end date starts here when someone stops working. */
-  asOf: string
   index: number
   canRemove: boolean
   /** Hands out the id for a new benefit row. */
@@ -39,16 +37,7 @@ const FREQUENCY_OPTIONS: Array<Option<PayFrequency>> = [
 ]
 
 /** One job: how the pay is entered, when you worked there, and the details for that way of entering it. */
-export default function EmployerSection({
-  employer,
-  year,
-  asOf,
-  index,
-  canRemove,
-  nextLineId,
-  onChange,
-  onRemove,
-}: Props) {
+export default function EmployerSection({ employer, year, index, canRemove, nextLineId, onChange, onRemove }: Props) {
   const set = fieldSetter(employer, onChange)
   const payslipMode = employer.mode === 'ytd'
 
@@ -99,11 +88,9 @@ export default function EmployerSection({
           <DateRangeFields
             idSuffix={employer.id}
             year={year}
-            asOf={asOf}
             startDate={employer.startDate}
             endDate={employer.endDate}
             onChange={(patch) => onChange({ ...employer, ...patch })}
-            openEndedLabel="Still working"
           />
         </div>
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -223,6 +223,9 @@ describe('MyYear: how often a benefit is paid', () => {
   })
 })
 
+/** The calendar opens on January, the first month of the year. */
+const MONTHS_JANUARY_TO_SEPTEMBER = 8
+
 describe('MyYear: mixed income', () => {
   it('always keeps an employer, since without one it would be taxed as self-employed', async () => {
     const user = userEvent.setup()
@@ -247,29 +250,37 @@ describe('MyYear: mixed income', () => {
   })
 
   it('blanks every summary when one employer has a mistake, and says which', async () => {
-    const user = userEvent.setup()
-    const { container } = show()
-    await chooseType('Mixed income')
-    await user.type(screen.getByRole('textbox', { name: 'Basic salary' }), '50000')
-    await user.click(screen.getByRole('button', { name: 'Add another employer' }))
-    const summaries = () =>
-      ['Summary Employer #1', 'Summary Employer #2', 'Summary Business'].map((name) =>
-        Object.values(moneyRows(screen.getByRole('group', { name }))),
-      )
-    expect(summaries()[0]).toContain(formatPeso(650_000))
-    // The second job starts in September and ends in March.
-    const from = container.querySelectorAll<HTMLInputElement>('input[id^="from-"]')[1]
-    fireEvent.change(from, { target: { value: '2026-09-01' } })
-    await user.click(screen.getAllByRole('switch', { name: 'Still working' })[1])
-    const to = container.querySelector('input[type="date"][id^="to-"]') as HTMLInputElement
-    fireEvent.change(to, { target: { value: '2026-03-31' } })
-    expect(
-      summaries()
-        .flat()
-        .every((amount) => amount === '—'),
-    ).toBe(true)
-    const estimate = within(screen.getByRole('complementary'))
-    expect(estimate.getByRole('alert').textContent).toBe('Employer #2: the end date is before the start date.')
+    // Counted to 15 June, so a job picked to start in September has no work to add up yet.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 5, 15))
+    try {
+      const user = userEvent.setup()
+      show()
+      await chooseType('Mixed income')
+      await user.type(screen.getByRole('textbox', { name: 'Basic salary' }), '50000')
+      await user.click(screen.getByRole('button', { name: 'Add another employer' }))
+      const summaries = () =>
+        ['Summary Employer #1', 'Summary Employer #2', 'Summary Business'].map((name) =>
+          Object.values(moneyRows(screen.getByRole('group', { name }))),
+        )
+      expect(summaries()[0]).toContain(formatPeso(650_000))
+      await user.click(screen.getAllByRole('button', { name: /^From/ })[1]!)
+      for (let month = 0; month < MONTHS_JANUARY_TO_SEPTEMBER; month += 1) {
+        await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /next month/i }))
+      }
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /September 1st, 2026/ }))
+      const secondSummary = within(screen.getByRole('group', { name: 'Summary Employer #2' }))
+      await user.type(secondSummary.getByRole('textbox', { name: 'Tax withheld' }), '1000')
+      expect(
+        summaries()
+          .flat()
+          .every((amount) => amount === '—'),
+      ).toBe(true)
+      const estimate = within(screen.getByRole('complementary'))
+      expect(estimate.getByRole('alert').textContent).toMatch(/^Employer #2: no months of work fall in this tax year/)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

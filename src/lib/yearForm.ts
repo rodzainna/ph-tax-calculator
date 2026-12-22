@@ -38,7 +38,7 @@ export interface EmployerState {
   id: number
   /** First day of the job if it started this year; blank means it started before the year (counts from Jan 1). */
   startDate: string
-  /** Last day of the job; blank means still working here (present). */
+  /** Last day of the job; blank means December 31 of the tax year. */
   endDate: string
   mode: EarningsMode
   // Salary-rate mode
@@ -79,7 +79,7 @@ export interface BusinessState {
   frequency: BusinessFrequency
   /** First day the income came in; blank means January 1 of the tax year. */
   startDate: string
-  /** Last day the income came in; blank means it is still coming (present). */
+  /** Last day the income came in; blank means December 31 of the tax year. */
   endDate: string
   otherIncome: string
   quarterlyPaid: string
