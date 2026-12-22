@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -25,7 +25,6 @@ const show = (e: EmployerState = employer(), props: Partial<React.ComponentProps
       <EmployerSection
         employer={e}
         year={2026}
-        asOf="2026-06-15"
         index={0}
         canRemove={false}
         nextLineId={nextLineId}
@@ -68,11 +67,13 @@ describe('EmployerSection: the card', () => {
     expect(onChange).toHaveBeenCalledWith({ ...e, mode: 'ytd' })
   })
 
-  it('reports a date change merged into the employer', () => {
+  it('reports a picked date merged into the employer', async () => {
+    const user = userEvent.setup()
     const e = employer({ basic: '30000' })
     const { onChange } = show(e)
-    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-03-01' } })
-    expect(onChange).toHaveBeenCalledWith({ ...e, startDate: '2026-03-01' })
+    await user.click(screen.getByRole('button', { name: /^From/ }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /January 5th, 2026/ }))
+    expect(onChange).toHaveBeenCalledWith({ ...e, startDate: '2026-01-05' })
   })
 })
 

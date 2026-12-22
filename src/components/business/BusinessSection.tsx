@@ -17,10 +17,8 @@ interface Props {
   business: BusinessState
   /** The tax option picked at the top. */
   method: TaxMethod
-  /** The tax year. A blank start date means January 1 of it. */
+  /** The tax year. A blank start date means January 1 of it, and a blank end date December 31. */
   year: number
-  /** The date the figures are counted to. The end date starts here when the income stops. */
-  asOf: string
   onChange: (next: BusinessState) => void
   nextLineId: () => number
   /** Graduated + itemized: how the expenses compare with the 40% standard deduction. */
@@ -35,7 +33,7 @@ const DEDUCTION_OPTIONS: Array<Option<BusinessDeductionChoice>> = [
 const METHOD_LABEL: Record<TaxMethod, string> = { graduated: 'Graduated rates', 'eight-percent': '8% option' }
 
 /** Business or freelance income, for the self-employed and mixed: how much, how often, the dates and the deduction. */
-export default function BusinessSection({ business, method, year, asOf, onChange, nextLineId, deductionHint }: Props) {
+export default function BusinessSection({ business, method, year, onChange, nextLineId, deductionHint }: Props) {
   const set = fieldSetter(business, onChange)
 
   return (
@@ -59,11 +57,9 @@ export default function BusinessSection({ business, method, year, asOf, onChange
           <DateRangeFields
             idSuffix="business"
             year={year}
-            asOf={asOf}
             startDate={business.startDate}
             endDate={business.endDate}
             onChange={(patch) => onChange({ ...business, ...patch })}
-            openEndedLabel="Still receiving"
           />
         </div>
 

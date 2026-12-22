@@ -65,7 +65,6 @@ function Inner() {
                     <EmployerSection
                       employer={employer}
                       year={form.year}
-                      asOf={form.asOf}
                       index={index}
                       // Mixed income needs a job too: with none, the tax would be worked out as for the self-employed.
                       canRemove={form.employers.length > 1}
@@ -116,7 +115,6 @@ function Inner() {
                 business={form.business}
                 method={form.taxpayer.method}
                 year={form.year}
-                asOf={form.asOf}
                 nextLineId={takeId}
                 onChange={(business) => update((f) => ({ ...f, business }))}
                 deductionHint={deductionHint(outcome.ok ? outcome.result.graduatedBusiness : null)}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { TaxMethod } from '@/lib/taxpayer.ts'
@@ -24,7 +24,6 @@ const show = (b: BusinessState = business(), props: { method?: TaxMethod; deduct
       business={b}
       method={props.method ?? 'graduated'}
       year={2026}
-      asOf="2026-06-15"
       onChange={onChange}
       nextLineId={nextLineId}
       deductionHint={props.deductionHint}
@@ -85,16 +84,13 @@ describe('BusinessSection: the card', () => {
     ).toEqual(['Monthly', 'Quarterly', 'Yearly'])
   })
 
-  it('reports a date change merged into the business', () => {
+  it('reports a picked date merged into the business', async () => {
+    const user = userEvent.setup()
     const b = business({ amount: '1000' })
     const { onChange } = show(b)
-    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-03-01' } })
-    expect(onChange).toHaveBeenCalledWith({ ...b, startDate: '2026-03-01' })
-  })
-
-  it('words the open-ended switch for income', () => {
-    show()
-    expect(screen.getByRole('switch', { name: 'Still receiving' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /^From/ }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /January 5th, 2026/ }))
+    expect(onChange).toHaveBeenCalledWith({ ...b, startDate: '2026-01-05' })
   })
 })
 
