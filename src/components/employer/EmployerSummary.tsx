@@ -1,12 +1,9 @@
 import { useId } from 'react'
 import { SoftCard } from '@/components/shared/AppCard.tsx'
-import InfoTip from '@/components/shared/InfoTip.tsx'
 import MoneyRow from '@/components/shared/MoneyRow.tsx'
 import PesoInput from '@/components/shared/PesoInput.tsx'
 import { CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { EmployerDetail } from '@/lib/computeScenario.ts'
-import { formatPeso } from '@/lib/peso.ts'
-import { withheldProjection, type WithheldProjection } from '@/lib/withheldProjection.ts'
 import type { EmployerState } from '@/lib/yearForm.ts'
 
 interface Props {
@@ -38,7 +35,6 @@ export default function EmployerSummary({ index, employer, detail, onTaxWithheld
   const titleId = useId()
   const contributions = detail?.contributions
   const thirteenth = thirteenthRow(employer, detail)
-  const projection = withheldProjection(employer.taxWithheld, detail)
 
   return (
     // A group named by its title, so the Tax withheld field here can be told apart from the one in the employer card.
@@ -78,29 +74,10 @@ export default function EmployerSummary({ index, employer, detail, onTaxWithheld
             label="Tax withheld"
             value={employer.taxWithheld}
             onChange={onTaxWithheldChange}
-            // A projected figure stays in view under the field. Without one, a short ⓘ explains the field.
-            hint={
-              projection ? <ProjectedWithheld projection={projection} hasEndDate={employer.endDate !== ''} /> : null
-            }
-            info={projection ? undefined : 'Tax this employer has withheld from your pay so far this year.'}
+            info="Tax this employer has withheld from your pay so far this year."
           />
         </div>
       </CardContent>
     </SoftCard>
-  )
-}
-
-/** The projection runs to the job's end date, or to Dec 31 when it has none. */
-function ProjectedWithheld({ projection, hasEndDate }: { projection: WithheldProjection; hasEndDate: boolean }) {
-  const until = hasEndDate ? 'the end date' : 'Dec 31'
-  return (
-    <span className="inline-flex items-center gap-1">
-      Projected to {until}: <span className="font-medium text-foreground">{formatPeso(projection.amount)}</span>
-      <InfoTip about="the projected tax withheld" contentClassName="max-w-60">
-        What you typed is what has been withheld so far this year ({projection.monthsSoFar.toFixed(1)} months). The
-        estimate covers the whole period, so it assumes the same amount is withheld every month until {until}. Once this
-        job has ended, set its end date and nothing more is projected.
-      </InfoTip>
-    </span>
   )
 }

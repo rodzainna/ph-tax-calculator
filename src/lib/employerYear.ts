@@ -62,8 +62,10 @@ interface Extras {
 export function employerYear(form: FormState, e: EmployerState, index: number, projectionEnd: string): EmployerYear {
   const job = jobMonths(form, e, `Employer #${index + 1}`, projectionEnd)
   const { where, monthsToDate, monthsCounted } = job
+  const withheld = amount(where, 'tax withheld', e.taxWithheld)
   const extras: Extras = {
-    taxWithheld: scale(where, amount(where, 'tax withheld', e.taxWithheld), monthsToDate, monthsCounted),
+    // What is typed is what has been withheld, and it is counted as it is, not repeated for the months to come.
+    taxWithheld: withheld,
     otherPay: scale(where, amount(where, 'other taxable pay', e.otherPay), monthsToDate, monthsCounted),
     otherBenefits: amount(where, 'other benefits', e.otherBenefits),
   }

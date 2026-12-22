@@ -153,7 +153,7 @@ function CreditRows({ result }: { result: AnnualReturnResult }) {
         <MoneyRow
           label="Withheld by employers"
           amount={comp.totalTaxWithheld}
-          hint="Tax your employers withheld from your pay. If you are partway through the year, this is projected to Dec 31 at the same pace."
+          hint="Tax your employers have withheld from your pay so far, as you entered it. Whatever is not yet withheld is part of what is left to pay."
         />
       ) : null}
       {business ? (

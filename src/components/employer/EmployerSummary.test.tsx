@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -149,49 +149,8 @@ describe('EmployerSummary: tax withheld', () => {
     expect((second.getByRole('textbox', { name: 'Tax withheld' }) as HTMLInputElement).value).toBe('2')
   })
 
-  it('shows the projected figure under the field when it differs from what was typed', () => {
-    show({ employer: employer({ taxWithheld: '5,000' }), detail: detail({ taxWithheld: 10_000, monthsToDate: 6.5 }) })
-    expect(screen.getByText(/Projected to Dec 31:/).textContent).toContain(formatPeso(10_000))
-    expect(screen.getByRole('button', { name: 'More about the projected tax withheld' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'More about Tax withheld' })).toBeNull()
-  })
-
-  it('projects to the end date, not Dec 31, when the job has one', () => {
-    show({
-      employer: employer({ taxWithheld: '5,000', endDate: '2026-10-31' }),
-      detail: detail({ taxWithheld: 8_000 }),
-    })
-    expect(screen.getByText(/Projected to the end date:/).textContent).toContain(formatPeso(8_000))
-    expect(screen.queryByText(/Projected to Dec 31/)).toBeNull()
-  })
-
-  it('says in the tip how many months the typed figure covers', async () => {
-    // A tip is placed with a ResizeObserver, which jsdom does not have.
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    )
-    show({
-      employer: employer({ taxWithheld: '5,000' }),
-      detail: detail({ taxWithheld: 10_000, monthsToDate: 6.5, monthsCounted: 12 }),
-    })
-    // A plain click: moving a pointer over the button first opens the tip after a delay, and the click then closes it.
-    fireEvent.click(screen.getByRole('button', { name: 'More about the projected tax withheld' }))
-    expect((await screen.findAllByText(/withheld so far this year \(6\.5 months\)/)).length).toBeGreaterThan(0)
-  })
-
-  it('shows no projection when it is the same as what was typed, and explains the field in a tip instead', () => {
+  it('explains the field in a tip', () => {
     show({ employer: employer({ taxWithheld: '9,999' }), detail: detail({ taxWithheld: 9_999 }) })
-    expect(screen.queryByText(/Projected to Dec 31/)).toBeNull()
     expect(screen.getByRole('button', { name: 'More about Tax withheld' })).toBeTruthy()
-  })
-
-  it('shows no projection when nothing is typed', () => {
-    show({ employer: employer({ taxWithheld: '' }), detail: detail({ taxWithheld: 0 }) })
-    expect(screen.queryByText(/Projected to Dec 31/)).toBeNull()
   })
 })

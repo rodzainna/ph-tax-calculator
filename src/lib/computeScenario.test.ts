@@ -457,7 +457,7 @@ describe('payslip year-to-date mode, counted to a date', () => {
     { asOf: '2026-06-30' },
   )
 
-  it('scales six months to the year: pay, contributions and tax withheld all double', () => {
+  it('scales six months to the year: pay and contributions double, tax withheld stays as typed', () => {
     const { employer, result } = worked(ytd)
     expect(employer.monthsToDate).toBe(6)
     expect(employer.monthsCounted).toBe(12)
@@ -470,7 +470,7 @@ describe('payslip year-to-date mode, counted to a date', () => {
       total: 17_400,
       estimated: false,
     })
-    expect(employer.taxWithheld).toBe(18_000)
+    expect(employer.taxWithheld).toBe(9_000)
     // 317,400 - 17,400 = 300,000 taxable; 15% of the 50,000 over 250,000
     expect(result.totalTaxDue).toBe(7_500)
   })
@@ -484,6 +484,44 @@ describe('payslip year-to-date mode, counted to a date', () => {
   it('says there is nothing to add up when the job starts after the as-of date', () => {
     const form = employee({ mode: 'ytd', startDate: '2026-09-01', ytdTaxableGross: '50000' }, { asOf: '2026-06-30' })
     expect(problem(form).message).toContain('no months of work fall in this tax year up to the as-of date')
+  })
+})
+
+describe('tax withheld', () => {
+  // Six months in, with 9,000 withheld so far.
+  const salary = employee({ taxWithheld: '9000' }, { asOf: '2026-06-30' })
+  const payslip = employee(
+    {
+      mode: 'ytd',
+      ytdTaxableGross: '150000',
+      ytdSss: '5000',
+      ytdPhilhealth: '2500',
+      ytdPagibig: '1200',
+      taxWithheld: '9000',
+    },
+    { asOf: '2026-06-30' },
+  )
+
+  it('is counted as typed with a salary, not repeated for the months still to come', () => {
+    const { employer, result } = worked(salary)
+    expect(employer.monthsToDate).toBe(6)
+    expect(employer.monthsCounted).toBe(12)
+    expect(employer.taxWithheld).toBe(9_000)
+    expect(result.totalCredits).toBe(9_000)
+  })
+
+  it('is counted as typed from a payslip too, while the pay on it is projected', () => {
+    const { employer, result } = worked(payslip)
+    expect(employer.totalPay).toBe(317_400)
+    expect(employer.taxWithheld).toBe(9_000)
+    expect(result.totalCredits).toBe(9_000)
+  })
+
+  it('leaves what is still to pay as the whole year’s tax less what was typed', () => {
+    for (const form of [salary, payslip]) {
+      const { result } = worked(form)
+      expect(result.balance).toBe(result.totalTaxDue - 9_000)
+    }
   })
 })
 
