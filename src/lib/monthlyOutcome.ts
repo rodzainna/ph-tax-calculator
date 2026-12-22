@@ -1,3 +1,4 @@
+import type { DayCount } from '../engine/dates.ts'
 import { EightPercentNotAvailableError } from '../engine/eightPercentTax.ts'
 import { monthlyPay, type MonthlyPayResult } from '../engine/monthlyPay.ts'
 import { selfEmployedMonthlyPay } from '../engine/selfEmployedMonthly.ts'
@@ -15,6 +16,8 @@ export interface MonthlyForm {
   year: number
   taxpayer: Taxpayer
   basic: string
+  /** The days a year the salary is divided into for the daily rate. */
+  dayCount: DayCount
   allowance: string
   deMinimis: string
   /** The yearly 13th month and bonuses. Null until typed, when it follows one month of basic pay. */
@@ -29,6 +32,7 @@ export const initialMonthlyForm = (year: number): MonthlyForm => ({
   year,
   taxpayer: initialTaxpayer(),
   basic: '',
+  dayCount: 'calendar',
   allowance: '',
   deMinimis: '',
   bonus: null,
@@ -38,8 +42,8 @@ export const initialMonthlyForm = (year: number): MonthlyForm => ({
   pagibig: '',
 })
 
-/** The form with the bonus settled: what was typed, or one month of basic pay. */
-export type MonthlyInput = Omit<MonthlyForm, 'bonus'> & { bonus: string }
+/** The form with the bonus settled, and without what only changes how the result is shown. */
+export type MonthlyInput = Omit<MonthlyForm, 'bonus' | 'dayCount'> & { bonus: string }
 
 /** Works out one month of pay, or says why it cannot: nothing typed yet, a bad number, or a case the rules rule out. */
 export function monthlyOutcome(input: MonthlyInput): Outcome {

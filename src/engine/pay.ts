@@ -1,3 +1,4 @@
+import { daysPerYear, MONTHS_PER_YEAR, type DayCount } from './dates.ts'
 import { roundToCentavos } from './money.ts'
 
 export type PayFrequency = 'monthly' | 'semi-monthly' | 'yearly'
@@ -45,4 +46,9 @@ export function annualBasicPay(input: BasicSalaryInput): number {
 /** Estimated 13th month pay: one-twelfth of the basic salary earned in the year (PD 851), computed once so part-year work is covered. */
 export function thirteenthMonthPay(input: BasicSalaryInput): number {
   return roundToCentavos(annualBasicPay(input) / 12)
+}
+
+/** One day's pay: the monthly basic for a year, over the days a year. */
+export function dailyRate(monthlyBasic: number, dayCount: DayCount): number {
+  return roundToCentavos((monthlyBasic * MONTHS_PER_YEAR) / daysPerYear(dayCount))
 }

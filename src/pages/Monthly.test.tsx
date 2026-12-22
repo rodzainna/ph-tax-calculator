@@ -2,10 +2,16 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { stubRadixDomApis } from '@/test/radixStubs.ts'
 import Monthly from './Monthly.tsx'
 
+let restoreDom: () => void
+beforeAll(() => {
+  restoreDom = stubRadixDomApis()
+})
+afterAll(() => restoreDom())
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
@@ -20,6 +26,8 @@ const show = () =>
     </MemoryRouter>,
   )
 
+/** The daily rate line on the payslip, if it is there. */
+const dailyRate = () => screen.queryByText(/^Daily rate/)?.textContent ?? null
 const salary = () => screen.getByRole('textbox', { name: 'Basic salary per month' }) as HTMLInputElement
 const bonus = () => screen.getByRole('textbox', { name: '13th month pay & bonuses' }) as HTMLInputElement
 /** The payslip card only, so the phone bar and the tiles under it cannot satisfy a check by accident. */
@@ -28,6 +36,32 @@ const payslip = () => within(screen.getByRole('region', { name: /Payslip estimat
 const headline = (label: string) => payslip().getByText(label).nextElementSibling?.textContent
 
 describe('Monthly', () => {
+  it('has a choice of days a year next to the tax year, for an employee, and no daily rate until a salary is typed', () => {
+    show()
+    expect(screen.getByRole('combobox', { name: 'Work days a year' }).textContent).toBe(
+      'Calendar days, 365 days a year',
+    )
+    expect(dailyRate()).toBeNull()
+  })
+
+  it('leaves the choice out for the self-employed, who have no salary', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.click(screen.getByRole('combobox', { name: 'I am' }))
+    await user.click(within(screen.getByRole('listbox')).getByRole('option', { name: 'Self-employed' }))
+    expect(screen.queryByRole('combobox', { name: 'Work days a year' })).toBeNull()
+  })
+
+  it('shows the daily rate for the chosen days a year', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.type(salary(), '30000')
+    expect(dailyRate()).toContain('₱986.30')
+    await user.click(screen.getByRole('combobox', { name: 'Work days a year' }))
+    await user.click(within(screen.getByRole('listbox')).getByRole('option', { name: /^Mon–Fri/ }))
+    expect(dailyRate()).toBe('Daily rate ₱1,379.31 · basic × 12 ÷ 261 work days a year')
+  })
+
   it('starts on the latest tax year when the calendar year is later', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2031, 0, 5))

@@ -13,6 +13,8 @@ interface Props {
   isSelfEmployed: boolean
   /** The rate shown next to each contribution. Not for the self-employed, who pay differently. */
   rates: EmployeeRates | null
+  /** One day's pay, and the days a year it was divided by in words. Not for the self-employed, who have no salary. */
+  daily: { amount: number; basis: string } | null
   children?: ReactNode
 }
 
@@ -23,7 +25,7 @@ const NET_FITS_AT_FULL_SIZE = 15
 const netSize = (amount: string): string => (amount.length > NET_FITS_AT_FULL_SIZE ? 'text-xl' : 'text-2xl')
 
 /** The payslip itself: what comes in, what comes off, and what is left. */
-export default function PayslipBody({ slip, isSelfEmployed, rates, children }: Props) {
+export default function PayslipBody({ slip, isSelfEmployed, rates, daily, children }: Props) {
   const isAnnual = slip.period === 'annual'
   // The self-employed only see the contributions they added.
   const showSss = !isSelfEmployed || slip.sss > 0
@@ -63,6 +65,13 @@ export default function PayslipBody({ slip, isSelfEmployed, rates, children }: P
           }
         />
       </dl>
+
+      {daily ? (
+        <p className="text-xs text-muted-foreground">
+          Daily rate <span className="font-mono text-[0.92em]">{formatPeso(daily.amount)}</span> · basic × 12 ÷{' '}
+          {daily.basis}
+        </p>
+      ) : null}
 
       <ReceiptRule />
 

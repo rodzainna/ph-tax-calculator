@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareDates, daysInMonth, monthsBetween, monthsWorkedInYear, parseIsoDate } from './dates.ts'
+import { compareDates, daysInMonth, monthsBetween, monthsWorkedInYear, parseIsoDate, workDaysBetween } from './dates.ts'
 
 const d = parseIsoDate
 
@@ -84,5 +84,57 @@ describe('monthsWorkedInYear', () => {
     expect(monthsWorkedInYear({ year: 2026, startDate: '2020-05-05', endDate: '2027-03-01' })).toBe(12)
     expect(monthsWorkedInYear({ year: 2026, startDate: '2027-01-05' })).toBe(0)
     expect(monthsWorkedInYear({ year: 2026, endDate: '2025-12-31' })).toBe(0)
+  })
+})
+
+describe('workDaysBetween', () => {
+  it('counts Monday to Friday and skips the weekend', () => {
+    expect(workDaysBetween(d('2026-10-05'), d('2026-10-11'), 'mon-fri')).toBe(5)
+    expect(workDaysBetween(d('2026-10-05'), d('2026-10-13'), 'mon-fri')).toBe(7)
+  })
+
+  it('counts Saturdays too on a Monday to Saturday week', () => {
+    expect(workDaysBetween(d('2026-10-05'), d('2026-10-11'), 'mon-sat')).toBe(6)
+  })
+
+  it('counts a single day, and nothing for an end before the start', () => {
+    expect(workDaysBetween(d('2026-10-05'), d('2026-10-05'), 'mon-fri')).toBe(1)
+    expect(workDaysBetween(d('2026-10-10'), d('2026-10-10'), 'mon-fri')).toBe(0)
+    expect(workDaysBetween(d('2026-10-06'), d('2026-10-05'), 'mon-fri')).toBe(0)
+  })
+
+  it('has 261 Monday to Friday and 313 Monday to Saturday days in 2026', () => {
+    expect(workDaysBetween(d('2026-01-01'), d('2026-12-31'), 'mon-fri')).toBe(261)
+    expect(workDaysBetween(d('2026-01-01'), d('2026-12-31'), 'mon-sat')).toBe(313)
+  })
+
+  it('crosses a leap day', () => {
+    expect(workDaysBetween(d('2028-02-28'), d('2028-03-01'), 'mon-fri')).toBe(3)
+  })
+})
+
+describe('monthsWorkedInYear by work days', () => {
+  it('counts a job from 5 Oct 2026 as 64 of 261 work days', () => {
+    expect(monthsWorkedInYear({ year: 2026, startDate: '2026-10-05', dayCount: 'mon-fri' })).toBeCloseTo(
+      (64 / 261) * 12,
+      10,
+    )
+  })
+
+  it('is exactly 12 for a full year, and 0 for a job that has not started', () => {
+    expect(monthsWorkedInYear({ year: 2026, dayCount: 'mon-fri' })).toBe(12)
+    expect(monthsWorkedInYear({ year: 2026, dayCount: 'mon-sat' })).toBe(12)
+    expect(monthsWorkedInYear({ year: 2026, startDate: '2027-01-05', dayCount: 'mon-fri' })).toBe(0)
+  })
+
+  it('never goes over 12 in a year with an extra work day', () => {
+    expect(workDaysBetween(d('2024-01-01'), d('2024-12-31'), 'mon-fri')).toBe(262)
+    expect(monthsWorkedInYear({ year: 2024, dayCount: 'mon-fri' })).toBe(12)
+  })
+
+  it('leaves calendar days as the default', () => {
+    const input = { year: 2026, startDate: '2026-10-05' }
+    expect(monthsWorkedInYear({ ...input, dayCount: 'calendar' })).toBe(monthsWorkedInYear(input))
+    expect(monthsWorkedInYear(input)).toBeCloseTo(27 / 31 + 2, 10)
   })
 })

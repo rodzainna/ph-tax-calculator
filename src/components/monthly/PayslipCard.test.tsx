@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import type { DayCount } from '@/engine/dates.ts'
 import { initialMonthlyForm, monthlyOutcome, type MonthlyInput } from '@/lib/monthlyOutcome.ts'
 import { payslipFor } from '@/lib/payslip.ts'
 import { formatPeso } from '@/lib/peso.ts'
@@ -15,7 +16,12 @@ afterEach(cleanup)
 const EMPLOYEE: Taxpayer = { type: 'employee', method: 'graduated' }
 const SELF_EMPLOYED: Taxpayer = { type: 'self-employed', method: 'graduated' }
 
-const card = (taxpayer: Taxpayer, basic = '35000', typed: Partial<MonthlyInput> = {}) => (
+const card = (
+  taxpayer: Taxpayer,
+  basic = '35000',
+  typed: Partial<MonthlyInput> = {},
+  dayCount: DayCount = 'calendar',
+) => (
   <MemoryRouter>
     <TooltipProvider>
       <PayslipCard
@@ -23,6 +29,7 @@ const card = (taxpayer: Taxpayer, basic = '35000', typed: Partial<MonthlyInput> 
         outcome={monthlyOutcome({ ...initialMonthlyForm(2026), taxpayer, basic, bonus: basic, ...typed })}
         taxpayer={taxpayer}
         minimumWage={typed.minimumWage ?? false}
+        dayCount={dayCount}
       />
     </TooltipProvider>
   </MemoryRouter>
@@ -138,5 +145,39 @@ describe('PayslipCard', () => {
     expect(screen.getByText('One of the amounts is not a valid number.')).toBeTruthy()
     expect(screen.queryByText('Net pay')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Payslip' })).toBeNull()
+  })
+})
+
+describe('the daily rate on the payslip', () => {
+  const daily = () => screen.queryByText(/^Daily rate/)?.textContent ?? null
+
+  it('shows an employee one day of pay, and what it was divided by', () => {
+    render(card(EMPLOYEE, '30000', {}, 'mon-fri'))
+    expect(daily()).toBe('Daily rate ₱1,379.31 · basic × 12 ÷ 261 work days a year')
+  })
+
+  it('follows the choice of days a year', () => {
+    render(card(EMPLOYEE, '30000', {}, 'mon-sat'))
+    expect(daily()).toBe('Daily rate ₱1,150.16 · basic × 12 ÷ 313 work days a year')
+    cleanup()
+    render(card(EMPLOYEE, '30000', {}, 'calendar'))
+    expect(daily()).toBe('Daily rate ₱986.30 · basic × 12 ÷ 365 days a year')
+  })
+
+  it('is the same on the month, the cutoff and the year', async () => {
+    const user = userEvent.setup()
+    render(card(EMPLOYEE, '30000', {}, 'mon-fri'))
+    for (const name of ['Cutoff', 'Annual', 'Monthly']) {
+      await user.click(screen.getByRole('radio', { name }))
+      expect(daily()).toContain('₱1,379.31')
+    }
+  })
+
+  it('is left off for the self-employed, and until a salary is typed', () => {
+    render(card(SELF_EMPLOYED, '30000', {}, 'mon-fri'))
+    expect(daily()).toBeNull()
+    cleanup()
+    render(card(EMPLOYEE, '', {}, 'mon-fri'))
+    expect(daily()).toBeNull()
   })
 })

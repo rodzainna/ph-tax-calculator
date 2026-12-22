@@ -78,14 +78,17 @@ function jobMonths(form: FormState, e: EmployerState, where: string, projectionE
   if (startDate && jobEnd && jobEnd < startDate) {
     throw new InputProblem(`${where}: the end date is before the start date.`)
   }
+  // A payslip's year-to-date figures are scaled by calendar days, so only a salary uses the work-day count.
+  const dayCount = e.mode === 'rate' ? e.dayCount : 'calendar'
   // A job that ended before the as-of date is counted only up to its last day.
   const monthsToDate = monthsWorkedInYear({
     year: form.year,
     startDate,
     endDate: jobEnd && jobEnd < form.asOf ? jobEnd : form.asOf,
+    dayCount,
   })
   const endDate = jobEnd ? minIso(jobEnd, projectionEnd) : projectionEnd
-  const monthsCounted = monthsWorkedInYear({ year: form.year, startDate, endDate })
+  const monthsCounted = monthsWorkedInYear({ year: form.year, startDate, endDate, dayCount })
   return { where, startDate, monthsToDate, monthsCounted, lastMonth: monthOfYear(endDate, form.year) }
 }
 

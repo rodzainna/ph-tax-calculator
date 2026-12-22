@@ -6,6 +6,9 @@ import SegmentedControl, { type SegmentOption } from '@/components/shared/Segmen
 import { ReceiptCard } from '@/components/shared/AppCard.tsx'
 import MobileResultBar from '@/components/summary/MobileResultBar.tsx'
 import { employeeRates } from '@/engine/contributions.ts'
+import type { DayCount } from '@/engine/dates.ts'
+import { dailyRate } from '@/engine/pay.ts'
+import { daysPerYearLabel } from '@/lib/dayCountLabel.ts'
 import type { Outcome } from '@/lib/monthlyOutcome.ts'
 import { payslipFor, type PayslipPeriod } from '@/lib/payslip.ts'
 import { isSelfEmployed, type Taxpayer } from '@/lib/taxpayer.ts'
@@ -18,6 +21,8 @@ interface Props {
   outcome: Outcome
   taxpayer: Taxpayer
   minimumWage: boolean
+  /** The days a year the salary is divided into for the daily rate. */
+  dayCount: DayCount
 }
 
 const EMPLOYEE_PERIODS: Array<SegmentOption<PayslipPeriod>> = [
@@ -30,7 +35,7 @@ const SELF_EMPLOYED_PERIODS = EMPLOYEE_PERIODS.filter((option) => option.value !
 const TITLE_ID = 'payslip-title'
 
 /** The payslip: a period switch, then the slip, a prompt for a salary, or what went wrong. On a phone, a bar keeps the take-home in view. */
-export default function PayslipCard({ year, outcome, taxpayer, minimumWage }: Props) {
+export default function PayslipCard({ year, outcome, taxpayer, minimumWage, dayCount }: Props) {
   const [period, setPeriod] = useState<PayslipPeriod>('monthly')
   const selfEmployed = isSelfEmployed(taxpayer)
   // Switching to the self-employed while on the cutoff view falls back to the month.
@@ -39,6 +44,10 @@ export default function PayslipCard({ year, outcome, taxpayer, minimumWage }: Pr
   const slip = outcome.ok ? payslipFor(outcome.result, outcome.lines, activePeriod) : null
   // The rate next to each contribution (SSS 5% and so on), for employees. The self-employed pay differently.
   const rates = outcome.ok && !selfEmployed ? employeeRates(year, outcome.lines.basic) : null
+  const daily =
+    outcome.ok && !selfEmployed
+      ? { amount: dailyRate(outcome.lines.basic, dayCount), basis: daysPerYearLabel(dayCount) }
+      : null
 
   return (
     <>
@@ -61,7 +70,7 @@ export default function PayslipCard({ year, outcome, taxpayer, minimumWage }: Pr
           </div>
         )}
         {outcome.ok && slip ? (
-          <PayslipBody slip={slip} isSelfEmployed={selfEmployed} rates={rates}>
+          <PayslipBody slip={slip} isSelfEmployed={selfEmployed} rates={rates} daily={daily}>
             <PayslipNotes slip={slip} result={outcome.result} taxpayer={taxpayer} minimumWage={minimumWage} />
           </PayslipBody>
         ) : null}

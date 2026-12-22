@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { annualBasicPay, monthlyBasicSalary, thirteenthMonthPay } from './pay.ts'
+import { daysPerYear } from './dates.ts'
+import { annualBasicPay, dailyRate, monthlyBasicSalary, thirteenthMonthPay } from './pay.ts'
 
 describe('basic salary in any frequency', () => {
   it('turns each frequency into a monthly salary', () => {
@@ -36,5 +37,23 @@ describe('13th month pay: one-twelfth of the basic salary earned in the year', (
   it('rejects negative pay and impossible months', () => {
     expect(() => thirteenthMonthPay({ amount: -1, frequency: 'monthly', monthsWorked: 12 })).toThrow(RangeError)
     expect(() => thirteenthMonthPay({ amount: 1, frequency: 'monthly', monthsWorked: 13 })).toThrow(RangeError)
+  })
+})
+
+describe('daily rate', () => {
+  it('divides a year of monthly pay by the days a year of each count', () => {
+    expect(daysPerYear('calendar')).toBe(365)
+    expect(daysPerYear('mon-fri')).toBe(261)
+    expect(daysPerYear('mon-sat')).toBe(313)
+  })
+
+  it('is the monthly basic times 12 over those days, to the centavo', () => {
+    expect(dailyRate(30_000, 'mon-fri')).toBe(1_379.31)
+    expect(dailyRate(30_000, 'mon-sat')).toBe(1_150.16)
+    expect(dailyRate(30_000, 'calendar')).toBe(986.3)
+  })
+
+  it('is nothing for no salary', () => {
+    expect(dailyRate(0, 'mon-fri')).toBe(0)
   })
 })

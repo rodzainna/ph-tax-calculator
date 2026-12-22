@@ -161,6 +161,24 @@ describe('EmployerSection: the More tray in salary mode', () => {
     expect(box('13th month received').value).toBe('8')
   })
 
+  it('counts part months by calendar days until a work week is chosen, and reports the choice', async () => {
+    const user = userEvent.setup()
+    const e = employer()
+    const { onChange } = show(e)
+    await openMore()
+    expect(screen.getByRole('combobox', { name: 'Count part months by' }).textContent).toBe(
+      'Calendar days, 365 days a year',
+    )
+    await user.click(screen.getByRole('combobox', { name: 'Count part months by' }))
+    expect(
+      within(screen.getByRole('listbox'))
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Calendar days, 365 days a year', 'Mon–Fri, 261 work days a year', 'Mon–Sat, 313 work days a year'])
+    await user.click(within(screen.getByRole('listbox')).getByRole('option', { name: /^Mon–Fri/ }))
+    expect(onChange).toHaveBeenCalledWith({ ...e, dayCount: 'mon-fri' })
+  })
+
   it('reports the 13th month choice', async () => {
     const e = employer()
     const { onChange } = show(e)
