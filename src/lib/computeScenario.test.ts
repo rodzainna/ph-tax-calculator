@@ -337,6 +337,13 @@ describe('estimated contributions', () => {
     })
   })
 
+  it('count other pay once, not again for the months to come', () => {
+    for (const mode of ['rate', 'ytd'] as const) {
+      const { employer } = worked(employee({ mode, basic: '', otherPay: '30000' }, { asOf: '2026-06-30' }))
+      expect(employer.totalPay).toBe(30_000)
+    }
+  })
+
   it('take nothing off before a salary is typed, not the minimum contributions', () => {
     const { employer } = worked(employee({ basic: '', otherPay: '5000' }))
     expect(employer.contributions.total).toBe(0)

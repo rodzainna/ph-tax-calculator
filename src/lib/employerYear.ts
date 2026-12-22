@@ -61,13 +61,17 @@ interface Extras {
 
 export function employerYear(form: FormState, e: EmployerState, index: number, projectionEnd: string): EmployerYear {
   const job = jobMonths(form, e, `Employer #${index + 1}`, projectionEnd)
-  const { where, monthsToDate, monthsCounted } = job
-  const withheld = amount(where, 'tax withheld', e.taxWithheld)
+  const { where, monthsToDate } = job
+  // Withholding and one-off amounts are counted as typed, not repeated for the months to come.
   const extras: Extras = {
-    // What is typed is what has been withheld, and it is counted as it is, not repeated for the months to come.
-    taxWithheld: withheld,
-    otherPay: scale(where, amount(where, 'other taxable pay', e.otherPay), monthsToDate, monthsCounted),
+    taxWithheld: amount(where, 'tax withheld', e.taxWithheld),
+    otherPay: amount(where, 'other taxable pay', e.otherPay),
     otherBenefits: amount(where, 'other benefits', e.otherBenefits),
+  }
+  if (extras.taxWithheld > 0 && monthsToDate === 0) {
+    throw new InputProblem(
+      `${where}: no months of work fall in this tax year up to the as-of date, so no tax can have been withheld yet. Check the dates.`,
+    )
   }
   return e.mode === 'ytd' ? fromPayslip(e, job, extras) : fromSalary(form, e, job, extras)
 }

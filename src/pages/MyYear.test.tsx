@@ -283,9 +283,9 @@ describe('MyYear: mixed income', () => {
         await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /next month/i }))
       }
       await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /September 1st, 2026/ }))
-      // Other pay is counted up to the as-of date, which is before this job starts.
-      await user.click(screen.getAllByRole('button', { name: 'More' })[1]!)
-      await user.type(screen.getByRole('textbox', { name: 'Other pay' }), '1000')
+      // Nothing can have been withheld by a job that has not started.
+      const second = within(screen.getByRole('group', { name: 'Summary Employer #2' }))
+      await user.type(second.getByRole('textbox', { name: 'Tax withheld' }), '1000')
       expect(
         summaries()
           .flat()

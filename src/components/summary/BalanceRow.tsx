@@ -14,7 +14,7 @@ export default function BalanceRow({ balance }: { balance: number }) {
   const over = balance < 0
   const hint = over
     ? 'Total income tax minus your credits. Your credits are more than the tax, so you paid more than you owe.'
-    : 'Total income tax minus your credits: what is left to pay when you file.'
+    : 'Total income tax minus your credits. It can include tax your employer has yet to withhold. Whatever is not withheld, you pay when you file.'
 
   return (
     <dl>
