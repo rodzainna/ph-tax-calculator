@@ -69,7 +69,10 @@ describe('the year view with a 13th month', () => {
     await openYear()
     expect(takeHomeShare('12 months of pay')).toContain('₱365,685.00')
     expect(takeHomeShare('13th month & bonuses')).toContain('₱138,695.00')
-    expect(takeHomeShare('13th month & bonuses')).toContain('After the tax they cause')
+    // the note on tax is a tip, so it does not take a line of its own
+    const share = findRow('13th month & bonuses', 0)!
+    expect(share.querySelector('button[aria-label="More about 13th month & bonuses"]')).not.toBeNull()
+    expect(share.textContent).not.toContain('after the tax they cause')
   })
 
   it('shows neither the row nor the split when there is no 13th month', async () => {

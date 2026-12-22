@@ -62,7 +62,11 @@ export default function PayslipBody({ slip, isSelfEmployed, rates, daily, childr
         {hasBonuses ? (
           <dl className="space-y-1 pt-2">
             <MoneyRow label="12 months of pay" amount={slip.netRegular} />
-            <MoneyRow label="13th month & bonuses" note="After the tax they cause" amount={slip.netBonuses} />
+            <MoneyRow
+              label="13th month & bonuses"
+              hint="What reaches you from them, after the tax they cause."
+              amount={slip.netBonuses}
+            />
           </dl>
         ) : null}
       </div>
