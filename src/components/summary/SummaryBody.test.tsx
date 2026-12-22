@@ -3,7 +3,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import type { AnnualReturnResult } from '@/engine/annualReturn.ts'
-import type { AnnualOutcome } from '@/lib/computeScenario.ts'
+import { computeScenario, type AnnualOutcome } from '@/lib/computeScenario.ts'
+import { initialForm, withTaxpayer, yearEndScenario } from '@/lib/yearForm.ts'
 import { formatPeso } from '@/lib/peso.ts'
 import { annualResults, salaryJob } from '@/test/annualResults.ts'
 import { moneyRows } from '@/test/moneyRows.ts'
@@ -172,5 +173,34 @@ describe('SummaryBody: with an estimate', () => {
   it('has no list when there are no notes', () => {
     show(success(annualResults.employee()))
     expect(screen.queryByRole('list')).toBeNull()
+  })
+})
+
+describe('SummaryBody: net pay', () => {
+  const outcomeFor = (type: 'employee' | 'mixed') => {
+    const base = initialForm()
+    const form = withTaxpayer(
+      {
+        ...base,
+        year: 2026,
+        asOf: '2026-12-31',
+        employers: [{ ...base.employers[0]!, basic: '143000' }],
+        business: { ...base.business, amount: '50000', frequency: 'month' },
+      },
+      { type, method: 'eight-percent' },
+    )
+    return computeScenario(form, yearEndScenario(2026))
+  }
+  const netPay = () => screen.queryByRole('button', { name: 'More about Net pay' })?.closest('p')?.nextElementSibling
+
+  it('shows what is left of a salary after contributions and the whole year’s tax', () => {
+    show(outcomeFor('employee'))
+    // 1,716,000 pay + 143,000 13th month - 53,400 contributions - 331,400 tax
+    expect(netPay()?.textContent).toBe(formatPeso(1_474_200))
+  })
+
+  it('shows none with business income, which has expenses this does not know', () => {
+    show(outcomeFor('mixed'))
+    expect(netPay()).toBeUndefined()
   })
 })

@@ -7,6 +7,7 @@ import FormBadge from '@/components/summary/FormBadge.tsx'
 import Receipt from '@/components/summary/Receipt.tsx'
 import { SUMMARY_TITLE, summaryTitle } from '@/components/summary/summaryHeading.ts'
 import type { AnnualOutcome } from '@/lib/computeScenario.ts'
+import { annualNetPay } from '@/lib/annualNetPay.ts'
 import { headlineFor, type Headline } from '@/lib/headline.ts'
 
 const HEADLINE_COLOR: Record<Headline['tone'], string> = {
@@ -65,7 +66,7 @@ export default function SummaryBody({ outcome, assumption, heading = true }: Pro
       {outcome.ok ? (
         <>
           <ReceiptRule />
-          <Receipt result={outcome.result} />
+          <Receipt result={outcome.result} netPay={annualNetPay(outcome.result, outcome.details)} />
           {outcome.notes.length > 0 ? (
             <ul className="space-y-1 text-xs text-muted-foreground">
               {outcome.notes.map((note) => (

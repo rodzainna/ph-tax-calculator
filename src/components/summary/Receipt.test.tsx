@@ -72,6 +72,34 @@ describe('Receipt: pay only', () => {
   })
 })
 
+describe('Receipt: net pay', () => {
+  const netPayLine = (netPay?: number | null) => {
+    render(
+      <TooltipProvider>
+        <Receipt result={annualResults.employee()} netPay={netPay} />
+      </TooltipProvider>,
+    )
+    return screen.queryByRole('button', { name: 'More about Net pay' })?.closest('p')?.nextElementSibling ?? null
+  }
+
+  it('ends with the net pay, under what is left to pay', () => {
+    expect(netPayLine(540_000)?.textContent).toBe(peso(540_000))
+    // It comes after the To pay box, not among the tax lines.
+    const text = document.body.textContent ?? ''
+    expect(text.indexOf('To pay')).toBeLessThan(text.indexOf('Net pay'))
+  })
+
+  it('has no net pay line when there is none to show', () => {
+    expect(netPayLine(null)).toBeNull()
+    cleanup()
+    expect(netPayLine()).toBeNull()
+  })
+
+  it('shows a net pay of zero, which is a figure and not a missing one', () => {
+    expect(netPayLine(0)?.textContent).toBe(peso(0))
+  })
+})
+
 describe('Receipt: the 8% option', () => {
   const business = { grossReceipts: 600_000, quarterlyTaxPaid: 5_000, creditableWithholding: 3_000 }
 

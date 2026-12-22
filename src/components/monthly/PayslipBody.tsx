@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import MoneyRow from '@/components/shared/MoneyRow.tsx'
+import NetPayLine from '@/components/shared/NetPayLine.tsx'
 import PesoAmount from '@/components/shared/PesoAmount.tsx'
 import { ReceiptRule } from '@/components/shared/AppCard.tsx'
 import type { EmployeeRates } from '@/engine/contributions.ts'
 import type { Payslip } from '@/lib/payslip.ts'
 import { formatPeso, formatRate } from '@/lib/peso.ts'
-import { cn } from '@/lib/utils'
 import { takeHomeLabel } from './payslipView.ts'
 
 interface Props {
@@ -17,12 +17,6 @@ interface Props {
   daily: { amount: number; basis: string } | null
   children?: ReactNode
 }
-
-/** The most characters the net pay can have at full size. */
-const NET_FITS_AT_FULL_SIZE = 15
-
-/** An amount in the billions steps down a size, so it still fits a very narrow screen. */
-const netSize = (amount: string): string => (amount.length > NET_FITS_AT_FULL_SIZE ? 'text-xl' : 'text-2xl')
 
 function grossHint(isSelfEmployed: boolean, hasBonuses: boolean): string {
   if (isSelfEmployed) return 'What you receive, before any deduction.'
@@ -135,12 +129,7 @@ export default function PayslipBody({ slip, isSelfEmployed, rates, daily, childr
 
       <ReceiptRule />
 
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <p className="text-base font-semibold">{isSelfEmployed ? 'Net income' : 'Net pay'}</p>
-        <p className={cn('ml-auto font-mono font-semibold tabular-nums text-net', netSize(formatPeso(slip.net)))}>
-          {formatPeso(slip.net)}
-        </p>
-      </div>
+      <NetPayLine label={isSelfEmployed ? 'Net income' : 'Net pay'} amount={slip.net} />
 
       {children}
     </div>
