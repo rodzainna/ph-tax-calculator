@@ -5,6 +5,8 @@ import PayslipCard from '@/components/monthly/PayslipCard.tsx'
 import ResultInsights from '@/components/monthly/ResultInsights.tsx'
 import SelfEmployedFields from '@/components/monthly/SelfEmployedFields.tsx'
 import { PAYSLIP_ID } from '@/components/monthly/payslipView.ts'
+import { DAY_COUNT_OPTIONS } from '@/components/shared/dayCountOptions.ts'
+import SelectField from '@/components/shared/SelectField.tsx'
 import TaxpayerFields from '@/components/shared/TaxpayerFields.tsx'
 import { CONTRIBUTIONS_FIRST_YEAR } from '@/engine/rules/contributions.ts'
 import { initialMonthlyForm, monthlyOutcome, type MonthlyForm } from '@/lib/monthlyOutcome.ts'
@@ -41,7 +43,18 @@ export default function Monthly() {
         onYearChange={(year) => change({ year })}
         taxpayer={form.taxpayer}
         onTaxpayerChange={(taxpayer) => change({ taxpayer })}
-      />
+      >
+        {selfEmployed ? null : (
+          <SelectField
+            id="monthly-daycount"
+            label="Work days a year"
+            value={form.dayCount}
+            onChange={(dayCount) => change({ dayCount })}
+            options={DAY_COUNT_OPTIONS}
+            className="w-72"
+          />
+        )}
+      </TaxpayerFields>
 
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <PayCard
@@ -58,7 +71,13 @@ export default function Monthly() {
         </PayCard>
 
         <div id={PAYSLIP_ID} className="scroll-mt-32 space-y-4">
-          <PayslipCard year={form.year} outcome={outcome} taxpayer={form.taxpayer} minimumWage={form.minimumWage} />
+          <PayslipCard
+            year={form.year}
+            outcome={outcome}
+            taxpayer={form.taxpayer}
+            minimumWage={form.minimumWage}
+            dayCount={form.dayCount}
+          />
           {outcome.ok ? <ResultInsights result={outcome.result} year={form.year} taxpayer={form.taxpayer} /> : null}
         </div>
       </div>

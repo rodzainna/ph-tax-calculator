@@ -352,6 +352,38 @@ describe('estimated contributions', () => {
   })
 })
 
+describe('counting a part month by work days', () => {
+  // Starts on a Monday, 5 October 2026: 27 of October's 31 days, then November and December.
+  const partYearJob = { basic: '30000', startDate: '2026-10-05', hasDeMinimis: true }
+  const withBenefit = (over: Partial<EmployerState>) =>
+    employee({ ...partYearJob, deMinimis: [{ id: 9, label: '', amount: '2000', per: 'month' }], ...over })
+
+  it('keeps calendar days unless a work week is chosen', () => {
+    const { employer } = worked(withBenefit({}))
+    expect(employer.monthsCounted).toBeCloseTo(27 / 31 + 2, 10)
+    expect(employer.thirteenthOwed).toBe(7_177.42)
+  })
+
+  it('counts 64 of 261 Monday to Friday days from 5 Oct 2026', () => {
+    const { employer } = worked(withBenefit({ dayCount: 'mon-fri' }))
+    expect(employer.monthsCounted).toBeCloseTo((64 / 261) * 12, 10)
+    expect(employer.annualBasic).toBe(88_275.86)
+    expect(employer.thirteenthOwed).toBe(7_356.32)
+    expect(employer.deMinimisYear).toBeCloseTo(5_885.06, 2)
+  })
+
+  it('does not change the contributions, which count each month the job touches', () => {
+    const calendar = worked(withBenefit({})).employer.contributions
+    expect(worked(withBenefit({ dayCount: 'mon-fri' })).employer.contributions).toEqual(calendar)
+  })
+
+  it('is ignored in payslip mode, where figures are scaled by calendar days', () => {
+    const ytd = { mode: 'ytd' as const, ytdTaxableGross: '400000', startDate: '2026-10-05' }
+    const calendar = worked(employee(ytd)).employer
+    expect(worked(employee({ ...ytd, dayCount: 'mon-fri' })).employer.monthsCounted).toBe(calendar.monthsCounted)
+  })
+})
+
 describe('part of a year', () => {
   it('counts only the months from a start date', () => {
     const { employer } = worked(employee({ startDate: '2026-07-01' }))

@@ -3,6 +3,8 @@ import DeMinimisList from '@/components/employer/DeMinimisList.tsx'
 import ThirteenthMonthChoice from '@/components/employer/ThirteenthMonthChoice.tsx'
 import MoreTray from '@/components/shared/MoreTray.tsx'
 import PesoInput from '@/components/shared/PesoInput.tsx'
+import { DAY_COUNT_OPTIONS } from '@/components/shared/dayCountOptions.ts'
+import SelectField from '@/components/shared/SelectField.tsx'
 import ToggleRow from '@/components/shared/ToggleRow.tsx'
 import { newDeMinimisLine, type EmployerState } from '@/lib/yearForm.ts'
 import { fieldSetter } from '@/lib/fieldSetter.ts'
@@ -47,6 +49,14 @@ export default function EmployerSalaryDetails({ employer, nextLineId, onChange }
       </div>
 
       <MoreTray>
+        <SelectField
+          id={`daycount-${id}`}
+          label="Count part months by"
+          value={employer.dayCount}
+          onChange={set('dayCount')}
+          options={DAY_COUNT_OPTIONS}
+        />
+
         <ThirteenthMonthChoice
           mode={employer.thirteenthMode}
           custom={employer.thirteenthCustom}

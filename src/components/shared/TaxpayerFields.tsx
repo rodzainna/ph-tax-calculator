@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import SelectField, { type Option } from '@/components/shared/SelectField.tsx'
 import YearSelect from '@/components/shared/YearSelect.tsx'
 import type { TaxMethod, Taxpayer, TaxpayerType } from '@/lib/taxpayer.ts'
@@ -12,6 +12,8 @@ interface Props {
   onTaxpayerChange: (next: Taxpayer) => void
   /** Which types to offer. Monthly has no mixed income, Annual does. */
   types?: TaxpayerType[]
+  /** Extra fields for the end of the row. */
+  children?: ReactNode
 }
 
 const TYPE_OPTIONS: Array<Option<TaxpayerType>> = [
@@ -36,6 +38,7 @@ export default function TaxpayerFields({
   taxpayer,
   onTaxpayerChange,
   types = DEFAULT_TYPES,
+  children,
 }: Props) {
   // If the page does not offer the current type (for example mixed income on a page without it), fall back to the first one it does.
   useEffect(() => {
@@ -63,6 +66,7 @@ export default function TaxpayerFields({
           className="w-44"
         />
       ) : null}
+      {children}
     </div>
   )
 }

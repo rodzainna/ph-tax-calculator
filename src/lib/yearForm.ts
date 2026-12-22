@@ -1,3 +1,4 @@
+import type { DayCount } from '../engine/dates.ts'
 import type { PayFrequency } from '../engine/pay.ts'
 import { initialTaxpayer, type Taxpayer } from './taxpayer.ts'
 import { capTaxYear } from './taxYears.ts'
@@ -43,6 +44,8 @@ export interface EmployerState {
   // Salary-rate mode
   basic: string
   frequency: PayFrequency
+  /** How a part month is counted for the basic pay: by calendar days, or by the days of a work week. */
+  dayCount: DayCount
   /** De minimis benefits are hidden until switched on; when off they count as zero. */
   hasDeMinimis: boolean
   deMinimis: DeMinimisLine[]
@@ -135,6 +138,7 @@ export const newEmployer = (id: number, lineId: number): EmployerState => ({
   mode: 'rate',
   basic: '',
   frequency: 'monthly',
+  dayCount: 'calendar',
   hasDeMinimis: false,
   deMinimis: [newDeMinimisLine(lineId, 'monthly')],
   thirteenthMode: 'estimate',
