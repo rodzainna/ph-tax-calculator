@@ -100,8 +100,9 @@ describe('Monthly', () => {
     expect(payslip().getByText('₱15,236.87')).toBeTruthy()
 
     await user.click(screen.getByRole('radio', { name: 'Annual' }))
-    expect(headline('Take-home pay per year')).toBe('₱365,685.00')
-    expect(payslip().getByText('₱365,685.00')).toBeTruthy()
+    // the twelve months' 365,685 plus the 35,000 13th month, which is under the 90,000 exemption
+    expect(headline('Take-home pay per year')).toBe('₱400,685.00')
+    expect(payslip().getByText('₱400,685.00')).toBeTruthy()
   })
 
   it('keeps the take-home in view on a phone, with a button to the payslip', async () => {

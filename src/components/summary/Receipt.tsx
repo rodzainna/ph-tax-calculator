@@ -1,5 +1,6 @@
 import { ReceiptRule } from '@/components/shared/AppCard.tsx'
 import MoneyRow from '@/components/shared/MoneyRow.tsx'
+import NetPayLine from '@/components/shared/NetPayLine.tsx'
 import BalanceRow from '@/components/summary/BalanceRow.tsx'
 import type { AnnualReturnResult } from '@/engine/annualReturn.ts'
 import { eightPercentRulesFor } from '@/engine/eightPercentTax.ts'
@@ -174,8 +175,17 @@ function CreditRows({ result }: { result: AnnualReturnResult }) {
   )
 }
 
+interface Props {
+  result: AnnualReturnResult
+  /** What is left of the year's pay after contributions and tax. Null when it cannot be worked out. */
+  netPay?: number | null
+}
+
+const NET_PAY_HINT =
+  "Everything you receive in the year, including tax-free benefits, less your contributions and the year's income tax. It does not change with the tax you have already paid."
+
 /** The year's estimate as a payslip: income, deductions (red), tax, credits, then what is left to pay. */
-export default function Receipt({ result }: { result: AnnualReturnResult }) {
+export default function Receipt({ result, netPay = null }: Props) {
   return (
     <div className="space-y-4">
       <IncomeRows result={result} />
@@ -186,6 +196,12 @@ export default function Receipt({ result }: { result: AnnualReturnResult }) {
       <ReceiptRule />
       <CreditRows result={result} />
       <BalanceRow balance={result.balance} />
+      {netPay === null ? null : (
+        <>
+          <ReceiptRule />
+          <NetPayLine label="Net pay" amount={netPay} hint={NET_PAY_HINT} />
+        </>
+      )}
     </div>
   )
 }

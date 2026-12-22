@@ -40,6 +40,58 @@ const DE_MINIMIS_NOTE =
 
 const period = () => screen.getByRole('radio', { checked: true }).textContent
 
+describe('the year view with a 13th month', () => {
+  const openYear = () => userEvent.setup().click(screen.getByRole('radio', { name: 'Annual' }))
+  // A label's last word sits in its own span (see LabelWithTip), so rows are found by the whole label.
+  // A row is found by its whole label, since a label's last word sits in its own span (see LabelWithTip).
+  // The 13th month has two rows, the share of the take-home first and the line of the slip after it.
+  const findRow = (label: string, nth = 0) =>
+    [...document.querySelectorAll('dt')].filter((dt) => dt.textContent?.startsWith(label))[nth]?.parentElement ?? null
+  const takeHomeShare = (label: string) => findRow(label, 0)!.textContent
+  const row = (label: string) => findRow(label)!.textContent
+  // 35,000 a month with a 150,000 bonus: the bonus causes 11,305 of the year's 31,720 tax.
+  const withBonus = () => render(card(EMPLOYEE, '35000', { bonus: '150000' }))
+
+  it('counts the 13th month in the gross and the net, so the slip adds up', async () => {
+    withBonus()
+    await openYear()
+    expect(findRow('13th month & bonuses', 1)!.textContent).toContain('plus ₱150,000.00')
+    expect(row('Gross pay')).toContain('₱570,000.00')
+    expect(row('Withholding tax')).toContain('₱31,720.00')
+    expect(screen.getByText('Net pay').nextElementSibling!.textContent).toBe('₱504,380.00')
+    // the headline and the phone bar both show the year's total
+    const shown = screen.getAllByText('Take-home pay per year').map((label) => label.nextElementSibling!.textContent)
+    expect(shown).toEqual(['₱504,380.00', '₱504,380.00'])
+  })
+
+  it('splits the year into the twelve months and the 13th month after its tax, under the headline', async () => {
+    withBonus()
+    await openYear()
+    expect(takeHomeShare('12 months of pay')).toContain('₱365,685.00')
+    expect(takeHomeShare('13th month & bonuses')).toContain('₱138,695.00')
+    // the note on tax is a tip, so it does not take a line of its own
+    const share = findRow('13th month & bonuses', 0)!
+    expect(share.querySelector('button[aria-label="More about 13th month & bonuses"]')).not.toBeNull()
+    expect(share.textContent).not.toContain('after the tax they cause')
+  })
+
+  it('shows neither the row nor the split when there is no 13th month', async () => {
+    render(card(EMPLOYEE, '35000', { bonus: '0' }))
+    await openYear()
+    expect(findRow('13th month & bonuses')).toBeNull()
+    expect(findRow('12 months of pay')).toBeNull()
+  })
+
+  it('keeps the 13th month out of the month and the cutoff', async () => {
+    withBonus()
+    for (const view of ['Monthly', 'Cutoff']) {
+      await userEvent.setup().click(screen.getByRole('radio', { name: view }))
+      expect(findRow('13th month & bonuses')).toBeNull()
+      expect(findRow('12 months of pay')).toBeNull()
+    }
+  })
+})
+
 describe('how the payslip says its tax was worked out', () => {
   const choose = (name: string) => userEvent.setup().click(screen.getByRole('radio', { name }))
   const note = () => screen.getByRole('link', { name: 'Annual page' }).closest('p')!.textContent
@@ -53,17 +105,17 @@ describe('how the payslip says its tax was worked out', () => {
     expect(note()).toContain("Tax is the year's tax divided by 12")
   })
 
-  it('on the year, names the bonus tax left out of the tax line, and the two add up to the year’s tax', async () => {
+  it('on the year, shows the whole tax and names the part the bonuses cause', async () => {
     const outcome = monthlyOutcome(typed('133333'))
     if (!outcome.ok) throw new Error(outcome.message)
-    const { taxYearly, taxOnBonuses } = outcome.result
+    const { taxYearly, taxOnBonuses, thirteenthMonth } = outcome.result
     expect(taxOnBonuses).toBeGreaterThan(0)
     render(card(EMPLOYEE, '61111', { bonus: '133333' }))
     await choose('Annual')
     expect(note()).not.toContain('divided by 12')
-    expect(note()).toContain(`The tax above is the year's tax less ${formatPeso(taxOnBonuses)}.`)
-    expect(note()).toContain('it is taken from them instead')
-    expect(payslipFor(outcome.result, outcome.lines, 'annual').tax + taxOnBonuses).toBeCloseTo(taxYearly, 2)
+    expect(note()).toContain(`The tax above is the whole year's tax. ${formatPeso(taxOnBonuses)} of it is caused`)
+    expect(note()).toContain(`they reach you as ${formatPeso(thirteenthMonth - taxOnBonuses)}`)
+    expect(payslipFor(outcome.result, outcome.lines, 'annual').tax).toBeCloseTo(taxYearly, 2)
   })
 
   it('on the year with tax-free bonuses, says the line is the whole year’s tax', async () => {
