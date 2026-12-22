@@ -7,6 +7,7 @@ import { formatPeso } from '@/lib/peso.ts'
 import { fakeScreen } from '@/test/fakeScreen.ts'
 import { moneyRows } from '@/test/moneyRows.ts'
 import { stubRadixDomApis } from '@/test/radixStubs.ts'
+import { YearProvider } from '@/lib/yearContext.tsx'
 import MyYear from './MyYear.tsx'
 
 let restoreDom: () => void
@@ -21,9 +22,11 @@ afterEach(() => {
 
 const show = () =>
   render(
-    <TooltipProvider>
-      <MyYear />
-    </TooltipProvider>,
+    <YearProvider>
+      <TooltipProvider>
+        <MyYear />
+      </TooltipProvider>
+    </YearProvider>,
   )
 
 const chooseType = async (name: string) => {
