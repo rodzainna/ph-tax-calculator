@@ -42,15 +42,31 @@ describe('payslipFor: 35,000 a month (2026)', () => {
     expect(Math.abs(p.net - result.takeHomeMonthly / 2)).toBeLessThanOrEqual(0.011)
   })
 
-  it("annual: twelve months of each line and the year's tax, with the 13th month shown apart", () => {
+  it("annual: twelve months of each line plus the 13th month, and the year's tax", () => {
     const p = payslipFor(result, lines(35_000), 'annual')
     expect(p.basic).toBe(420_000)
-    expect(p.gross).toBe(420_000)
+    expect(p.bonuses).toBe(35_000)
+    expect(p.gross).toBe(455_000)
     expect([p.sss, p.philhealth, p.pagibig]).toEqual([21_000, 10_500, 2_400])
     expect(p.tax).toBe(20_415)
     expect(p.totalDeductions).toBe(54_315)
-    expect(p.net).toBe(365_685)
-    expect(p.netBonuses).toBe(35_000) // under 90,000, so nothing taken off it
+    expect(p.net).toBe(400_685)
+  })
+
+  it('annual: the net splits into the twelve months and the 13th month', () => {
+    const p = payslipFor(result, lines(35_000), 'annual')
+    expect(p.bonusTax).toBe(0) // under 90,000, so nothing taken off it
+    expect(p.netBonuses).toBe(35_000)
+    expect(p.netRegular).toBe(365_685)
+    expect(p.netRegular + p.netBonuses).toBe(p.net)
+  })
+
+  it('monthly and cutoff leave the 13th month out', () => {
+    for (const period of ['monthly', 'cutoff'] as const) {
+      const p = payslipFor(result, lines(35_000), period)
+      expect([p.bonuses, p.bonusTax, p.netBonuses]).toEqual([0, 0, 0])
+      expect(p.netRegular).toBe(p.net)
+    }
   })
 })
 
@@ -60,7 +76,8 @@ describe('payslipFor: allowances and de minimis count in the gross', () => {
     const p = payslipFor(r, lines(30_000, 2_000, 1_500), 'monthly')
     expect([p.basic, p.allowance, p.deMinimis, p.gross]).toEqual([30_000, 2_000, 1_500, 33_500])
     const annual = payslipFor(r, lines(30_000, 2_000, 1_500), 'annual')
-    expect([annual.allowance, annual.deMinimis, annual.gross]).toEqual([24_000, 18_000, 402_000])
+    // 360,000 basic + 24,000 + 18,000, plus the 30,000 13th month
+    expect([annual.allowance, annual.deMinimis, annual.gross]).toEqual([24_000, 18_000, 432_000])
   })
 })
 
@@ -68,18 +85,20 @@ describe('payslipFor: a big bonus', () => {
   // 35,000 a month with a 150,000 bonus: the tax the bonus causes (11,305) goes with the bonus, not the salary.
   const result = monthlyPay({ year: 2026, monthlyBasic: 35_000, yearlyBonuses: 150_000 })
 
-  it('annual: the salary side keeps the tax it would have had alone; the bonus carries its own', () => {
+  it("annual: the tax line is the whole year's tax, and the bonus's share of it is named", () => {
     const p = payslipFor(result, lines(35_000), 'annual')
-    expect(result.taxYearly).toBe(31_720)
-    expect(p.tax).toBe(20_415) // 31,720 - 11,305
-    expect(p.net).toBe(365_685)
-    expect(p.netBonuses).toBe(138_695) // 150,000 - 11,305
+    expect(p.gross).toBe(570_000)
+    expect(p.tax).toBe(31_720)
+    expect(p.bonusTax).toBe(11_305)
+    expect(p.net).toBe(504_380)
   })
 
-  it('the whole year take-home is the same however it is split', () => {
+  it('the split of the take-home adds back to the year, whatever the bonus', () => {
     const p = payslipFor(result, lines(35_000), 'annual')
     // gross 420,000 + bonus 150,000 - contributions 33,900 - the year's tax 31,720
-    expect(p.net + p.netBonuses).toBe(420_000 + 150_000 - 33_900 - 31_720)
+    expect(p.net).toBe(420_000 + 150_000 - 33_900 - 31_720)
+    expect(p.netBonuses).toBe(138_695) // 150,000 - 11,305
+    expect(p.netRegular).toBe(365_685)
   })
 })
 
