@@ -28,7 +28,7 @@ export default function EmployerPayslipFields({ employer, onChange }: Props) {
     <>
       <FieldGroup
         title="From your payslip"
-        help="Copy the year-to-date column from your latest payslip. The rest of the period is projected at the same pace."
+        help="Copy the year-to-date column from your latest payslip. Pay and contributions are projected to the end of the period at the same pace. Tax withheld is counted as you enter it."
       >
         <PesoInput
           label="Taxable gross"

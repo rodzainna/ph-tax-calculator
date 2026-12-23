@@ -59,7 +59,7 @@ export interface EmployerState {
   ytdSss: string
   ytdPhilhealth: string
   ytdPagibig: string
-  // Both modes: to the as-of date
+  // Both modes: the tax withheld so far, counted as typed
   taxWithheld: string
   otherPay: string
   otherBenefits: string

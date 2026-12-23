@@ -188,6 +188,17 @@ describe('MyYear: employers', () => {
     const fields = screen.getAllByRole('textbox', { name: 'Tax withheld' }) as HTMLInputElement[]
     expect(fields.map((f) => f.value)).toEqual(['1,000', '1,000'])
   })
+
+  it('counts the tax withheld as typed in the estimate, with no projection to the end of the year', async () => {
+    const user = userEvent.setup()
+    const { container } = show()
+    await user.type(screen.getByRole('textbox', { name: 'Basic salary' }), '50000')
+    const summary = within(screen.getByRole('group', { name: 'Summary Employer #1' }))
+    await user.type(summary.getByRole('textbox', { name: 'Tax withheld' }), '4321')
+    const rows = moneyRows(container.querySelector('.receipt') as HTMLElement)
+    expect(rows['Withheld by employers']).toBe(formatPeso(4_321))
+    expect(screen.queryByText(/Projected to/)).toBeNull()
+  })
 })
 
 describe('MyYear: how often a benefit is paid', () => {
@@ -272,8 +283,9 @@ describe('MyYear: mixed income', () => {
         await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /next month/i }))
       }
       await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /September 1st, 2026/ }))
-      const secondSummary = within(screen.getByRole('group', { name: 'Summary Employer #2' }))
-      await user.type(secondSummary.getByRole('textbox', { name: 'Tax withheld' }), '1000')
+      // Nothing can have been withheld by a job that has not started.
+      const second = within(screen.getByRole('group', { name: 'Summary Employer #2' }))
+      await user.type(second.getByRole('textbox', { name: 'Tax withheld' }), '1000')
       expect(
         summaries()
           .flat()

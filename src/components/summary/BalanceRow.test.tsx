@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { formatPeso } from '@/lib/peso.ts'
 import BalanceRow from './BalanceRow.tsx'
@@ -23,6 +23,21 @@ describe('BalanceRow', () => {
     expect(container.textContent).toContain(formatPeso(12_345.67))
     expect(box(container).className).toContain('bg-secondary')
     expect(screen.getByRole('button', { name: 'More about what is left to pay' })).toBeTruthy()
+  })
+
+  it('says the balance can include tax not yet withheld', async () => {
+    // The tip measures itself when it opens, which jsdom cannot do.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    show(12_345.67)
+    fireEvent.click(screen.getByRole('button', { name: 'More about what is left to pay' }))
+    expect((await screen.findAllByText(/your employer has yet to withhold/))[0]).toBeTruthy()
   })
 
   it('says overpaid, with the amount shown without a minus sign, in the teal box', () => {
